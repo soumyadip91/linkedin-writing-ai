@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
 import { useLogout, type Me } from "@/lib/auth";
+import { canManage } from "@/lib/mastery";
 import { cn } from "@/lib/utils";
 
 // Only sections that exist are listed. Later phases add Research and Drafts.
@@ -26,7 +27,7 @@ export function AppShell({ me, children }: { me: Me; children: ReactNode }) {
           <div className="flex items-center gap-6">
             <span className="text-sm font-semibold tracking-wide text-primary">WRITING INTELLIGENCE</span>
             <nav aria-label="Main" className="flex gap-1">
-              {NAV.map((item) => (
+              {[...NAV, ...(canManage(me) ? [{ href: "/skills", label: "Skill Manager" }] : [])].map((item) => (
                 <Link
                   key={item.href}
                   href={item.href}

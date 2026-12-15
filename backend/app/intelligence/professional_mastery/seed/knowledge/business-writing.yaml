@@ -1,0 +1,86 @@
+domain: business-writing
+items:
+  - slug: business-writing.bluf
+    skill: bottom-line-up-front
+    kind: principle
+    priority: 5
+    title: Bottom line up front
+    principle: Put the conclusion, decision or request in the first sentence or two.
+    explanation: Busy readers often read only the opening. Leading with the point lets them act immediately and read the rest only if they need the reasoning.
+    application: Move the sentence that starts "So..." or "In short..." from the end of the draft to the top.
+    examples:
+      - "\"Decision needed by Friday: approve a two-week delay to fix the data migration. Details below.\""
+    limitations: Sensitive news may need a short sentence of context first, but not a paragraph.
+  - slug: business-writing.concise-sentences
+    skill: clarity-and-concision
+    kind: principle
+    priority: 4
+    title: Prefer short, active sentences
+    principle: Short sentences with a clear actor and verb are easier to understand and harder to misread.
+    explanation: Passive voice and long noun chains hide who does what. In business writing, ambiguity about ownership causes real delays.
+    application: Find sentences over about 25 words or in the passive voice and rewrite them with a named actor.
+    examples:
+      - "\"Approval of the budget is required by finance\" becomes \"Finance needs to approve the budget.\""
+    limitations: Varying sentence length is good for rhythm; the goal is clarity, not uniform shortness.
+  - slug: business-writing.cut-throat-clearing
+    skill: clarity-and-concision
+    kind: editorial_rule
+    priority: 3
+    title: Cut throat-clearing openings
+    principle: Remove openings that delay the point, such as "I hope this finds you well" or "I wanted to reach out to".
+    explanation: These phrases add length without information and push the actual message below the preview line.
+    application: Delete the first sentence of the draft and see if anything is lost.
+    examples: []
+    limitations: Some cultures and relationships expect a courtesy line; keep it to one short sentence.
+  - slug: business-writing.scannable-structure
+    skill: structure-for-skimmers
+    kind: principle
+    priority: 4
+    title: Structure for scanning
+    principle: Use informative headings, short paragraphs and lists so readers can find what they need.
+    explanation: Most business readers scan before (or instead of) reading. Structure lets them locate decisions, deadlines and owners quickly.
+    application: Give each section a heading that states its point, not just its topic ("Launch moves to 3 June", not "Timeline").
+    examples: []
+    limitations: Over-structuring short messages makes them feel bureaucratic.
+  - slug: business-writing.status-update-format
+    skill: executive-updates
+    kind: framework
+    priority: 4
+    title: Status update in three questions
+    principle: A useful update answers what changed, why it matters and what is needed from the reader.
+    explanation: Updates that list activity ("worked on X") force the reader to infer significance. Answering the three questions makes the update actionable.
+    application: Write three short sections with those headings. Put any request in bold or at the top.
+    examples:
+      - "Changed: vendor contract signed. Matters: unblocks the May pilot. Needed: legal review of the data clause by Thursday."
+    limitations: Very small updates can collapse into one line.
+  - slug: business-writing.decision-memo
+    skill: decision-memos
+    kind: framework
+    priority: 3
+    title: Options, criteria, recommendation
+    principle: A decision memo states the decision, the options, the criteria used and a recommendation.
+    explanation: Separating options from criteria lets decision makers disagree productively, for example about weighting rather than facts.
+    application: Present two or three real options, each with costs and risks, then recommend one and say what would change your mind.
+    examples: []
+    limitations: Presenting a straw-man option to make the recommendation look good undermines trust.
+  - slug: business-writing.plain-language
+    skill: plain-language
+    kind: principle
+    priority: 4
+    title: Replace jargon with plain words
+    principle: Use the simplest word that carries the exact meaning.
+    explanation: Jargon ("leverage synergies", "move the needle") signals belonging but obscures meaning and excludes readers. Plain language is faster to read and harder to misinterpret.
+    application: For each buzzword ask "what do I actually mean?" and write that instead.
+    examples:
+      - "\"Leverage our learnings\" becomes \"use what we learned from the pilot\"."
+    limitations: Technical terms are fine for expert audiences when they are precise.
+  - slug: business-writing.corporate-cliche
+    skill: plain-language
+    kind: anti_pattern
+    priority: 3
+    title: Corporate clichés
+    principle: Avoid stock phrases such as "circle back", "low-hanging fruit", "best-in-class" and "paradigm shift".
+    explanation: These phrases are so common they carry little meaning and make writing sound generic and automated.
+    application: Replace each with the specific action or claim it stands for.
+    examples: []
+    limitations: An occasional idiom can be natural in a writer's own voice.

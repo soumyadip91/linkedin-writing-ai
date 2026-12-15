@@ -1,0 +1,135 @@
+domain: thought-leadership
+items:
+  - slug: thought-leadership.arguable-thesis
+    skill: thesis-development
+    kind: principle
+    priority: 5
+    title: A thesis must be arguable
+    principle: A thought leadership thesis is a claim a reasonable, informed reader could disagree with.
+    explanation: Statements everyone accepts ("customer experience matters") give the reader nothing new. An arguable thesis takes a position on a trade-off or challenges a common practice, which is what makes the piece worth reading and sharing.
+    application: Write the thesis in one sentence. Ask who would disagree and why. If nobody would, sharpen it by adding a condition, a trade-off or a contrarian edge you can defend.
+    examples:
+      - "Truism: \"Hiring is important.\" Arguable: \"Most teams should cut interview rounds to two, because extra rounds mostly filter for candidates with free time.\""
+    limitations: Contrarian for its own sake backfires; only take positions you can support with reasoning and evidence.
+  - slug: thought-leadership.one-thesis
+    skill: thesis-development
+    kind: editorial_rule
+    priority: 4
+    title: One thesis per piece
+    principle: Each piece should advance one central claim.
+    explanation: Several loosely connected ideas compete for attention and none is argued properly. One thesis gives the piece direction and makes editing decisions obvious.
+    application: If a draft contains two theses, split it into two posts or subordinate one to the other.
+    examples: []
+    limitations: Long articles may contain sub-claims, but they should all serve the main thesis.
+  - slug: thought-leadership.reasons-support-claim
+    skill: argument-construction
+    kind: principle
+    priority: 5
+    title: Reasons must actually support the claim
+    principle: Each supporting point should make the thesis more likely to be true, not just be related to the topic.
+    explanation: A common failure is listing true but irrelevant observations. Readers who notice the gap stop trusting the conclusion.
+    application: For each reason write "This supports the thesis because...". Remove reasons where the sentence is weak.
+    examples: []
+    limitations: Some arguments rest on values rather than facts; say so explicitly.
+  - slug: thought-leadership.claim-reason-evidence
+    skill: argument-construction
+    kind: framework
+    priority: 4
+    title: Claim, reason, evidence, implication
+    principle: A sound argument chain pairs each claim with a reason, evidence for that reason, and what it implies.
+    explanation: This structure keeps arguments checkable. Readers can see where they agree and where they diverge, which is more persuasive than assertion.
+    application: Outline the piece as a chain of these four elements before drafting prose.
+    examples:
+      - "Claim: weekly written updates beat status meetings. Reason: writing forces clarity. Evidence: our team's update turned up two blocked projects the meeting had missed. Implication: try replacing one meeting for a month."
+    limitations: Personal evidence shows what happened to you, not what always happens; frame it that way.
+  - slug: thought-leadership.steelman
+    skill: counterarguments
+    kind: principle
+    priority: 5
+    title: Steelman the opposing view
+    principle: Address the strongest version of the opposing argument, not a weak caricature.
+    explanation: Experienced readers already know the counterarguments. Engaging the best one fairly increases credibility and shows the thesis survived real scrutiny.
+    application: Write the best objection as its advocates would. Then concede what is right in it and explain why your thesis still holds.
+    examples:
+      - "\"The case for more interview rounds is real: a bad hire is expensive. But extra rounds mostly add noise...\""
+    limitations: In a short post one sentence of acknowledgement may be enough.
+  - slug: thought-leadership.original-angle
+    skill: original-perspectives
+    kind: principle
+    priority: 5
+    title: Find the angle only you can write
+    principle: Originality usually comes from specific experience, data or a combination of fields, not from cleverness.
+    explanation: Many posts on popular topics repeat the same three points. The writer's own projects, mistakes, numbers and cross-disciplinary knowledge are what produce angles others cannot copy.
+    application: Before writing, list what you have seen first-hand on the topic that contradicts or complicates the common advice. Build the piece around that.
+    examples: []
+    limitations: An original angle still needs to be correct and relevant to the audience.
+  - slug: thought-leadership.avoid-consensus-content
+    skill: original-perspectives
+    kind: anti_pattern
+    priority: 4
+    title: Consensus content
+    principle: Avoid pieces that restate what the audience already agrees with in slightly different words.
+    explanation: '"Five lessons on leadership" that mirror every other list do not build authority. They may get approval but rarely change thinking.'
+    application: Ask "what would a reader who already knows this topic learn here?" If the answer is nothing, find a sharper angle or a concrete case.
+    examples: []
+    limitations: Beginner audiences may still value well-explained fundamentals; that is educational mode, not thought leadership.
+  - slug: thought-leadership.check-assumptions
+    skill: critical-reasoning
+    kind: principle
+    priority: 4
+    title: Surface hidden assumptions
+    principle: Every argument rests on assumptions; strong writing names the important ones.
+    explanation: Unstated assumptions are where readers silently disagree. Stating them shows rigour and invites productive disagreement instead of dismissal.
+    application: For the thesis, write "This is true if..." and list the conditions. Mention the most important one in the piece.
+    examples: []
+    limitations: Listing every assumption paralyses the argument; pick the one most likely to be challenged.
+  - slug: thought-leadership.correlation-causation
+    skill: critical-reasoning
+    kind: editorial_rule
+    priority: 4
+    title: Do not present correlation as causation
+    principle: When two things move together, say so; claim cause only when the evidence supports it.
+    explanation: Causal language ("X drives Y") overstates most real evidence. Overclaiming is a common credibility failure in professional writing.
+    application: Replace "causes" or "drives" with "is associated with" unless you have an experiment or strong causal reasoning.
+    examples: []
+    limitations: Personal experiments can support causal claims about your own situation; avoid generalising them.
+  - slug: thought-leadership.evidence-traceable
+    skill: evidence-integration
+    kind: editorial_rule
+    priority: 5
+    title: Every statistic needs a traceable source
+    principle: Use numbers only when their source is known and can be cited.
+    explanation: Unsourced statistics, especially round, memorable ones, are frequently wrong or misquoted. Using them damages credibility when readers check.
+    application: Attach a source to each number in the draft. If none exists, remove the number or replace it with first-hand evidence clearly labelled as such.
+    examples: []
+    limitations: The writer's own figures are valid evidence when presented as their own.
+  - slug: thought-leadership.integrate-evidence
+    skill: evidence-integration
+    kind: principle
+    priority: 3
+    title: Interpret evidence, do not just cite it
+    principle: After citing evidence, explain what it shows and why it matters for the thesis.
+    explanation: Dropping in a statistic without interpretation leaves readers to do the work and may lead them to a different conclusion.
+    application: Follow each piece of evidence with one sentence beginning "This matters because...".
+    examples: []
+    limitations: Do not stretch the interpretation beyond what the evidence shows.
+  - slug: thought-leadership.second-order-effects
+    skill: insight-development
+    kind: principle
+    priority: 4
+    title: Look for second-order effects
+    principle: Insight often comes from asking what happens next, after the obvious first effect.
+    explanation: Most commentary stops at the first-order effect ("remote work saves commuting time"). Second-order effects ("which changes who gets promoted") are less discussed and more valuable.
+    application: For any trend, ask "and then what?" twice. Write about the answer that is both plausible and under-discussed.
+    examples: []
+    limitations: Speculative effects should be labelled as such.
+  - slug: thought-leadership.industry-signal-noise
+    skill: industry-analysis
+    kind: principle
+    priority: 3
+    title: Separate signal from noise in industry news
+    principle: Analyse an industry event by asking what it changes for the reader, not only what happened.
+    explanation: Readers can get the facts elsewhere. Analysis earns attention by explaining consequences, incentives and what to watch next.
+    application: Structure commentary as what happened, why it happened (incentives), what it changes, and what to watch.
+    examples: []
+    limitations: Facts about the event must be verified and sourced before analysis.

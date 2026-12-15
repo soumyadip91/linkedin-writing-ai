@@ -16,6 +16,7 @@ from app.core.logging import configure_logging
 from app.domain.dna import pipeline as dna_pipeline  # noqa: F401 - registers Writing DNA handlers
 from app.domain.jobs.service import create_job, send_to_broker
 from app.domain.resources import pipeline  # noqa: F401 - registers resource handlers
+from app.intelligence.professional_mastery import publish as mastery_publish  # noqa: F401 - registers PWM handlers
 from app.workers import handlers  # noqa: F401 - registers handlers
 from app.workers.celery_app import celery_app
 from app.workers.handlers import AUTH_PURGE

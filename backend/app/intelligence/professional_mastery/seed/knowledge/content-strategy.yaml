@@ -1,0 +1,65 @@
+domain: content-strategy
+items:
+  - slug: content-strategy.define-one-reader
+    skill: audience-definition
+    kind: principle
+    priority: 5
+    title: Write for one defined reader
+    principle: Define the target reader precisely by role, situation and the problem they are trying to solve.
+    explanation: Content for "professionals" fits nobody. A precise reader makes topic choice, depth, examples and vocabulary easier and makes the right people feel addressed.
+    application: Write a two-sentence reader description and keep it visible while planning and drafting.
+    examples:
+      - "\"Engineering managers in their first two years, leading 4 to 8 people, who were promoted from senior engineer.\""
+    limitations: The defined reader is a focus, not a filter; others will still read.
+  - slug: content-strategy.pillars
+    skill: content-pillars
+    kind: framework
+    priority: 4
+    title: Three to five content pillars
+    principle: Organise publishing around three to five recurring themes where the writer has real expertise.
+    explanation: Pillars make the writer known for something specific, simplify idea generation and help readers know what to expect.
+    application: Choose pillars at the intersection of what you know well, what your audience needs and what you enjoy writing about. Tag each idea with a pillar.
+    examples:
+      - "Pillars for a product leader: roadmap decisions, working with engineering, customer research."
+    limitations: Pillars should evolve as expertise and goals change.
+  - slug: content-strategy.idea-sources
+    skill: idea-generation
+    kind: principle
+    priority: 4
+    title: Mine your work for ideas
+    principle: The best ideas come from questions you are asked, decisions you made and mistakes you saw this week.
+    explanation: Work-derived ideas are specific, credible and hard for others to copy. Trend-chasing produces content that looks like everyone else's.
+    application: Keep a running list of questions colleagues or clients asked, decisions with trade-offs and surprises. Turn one into a post each week.
+    examples: []
+    limitations: Respect confidentiality; anonymise or generalise client details.
+  - slug: content-strategy.repurpose-adapt
+    skill: repurposing
+    kind: principle
+    priority: 3
+    title: Adapt, do not copy, when repurposing
+    principle: When reusing an idea in another format, rewrite for that format's reader and constraints.
+    explanation: An article pasted into a post is too long; a post stretched into an article is thin. Each format needs its own hook, depth and structure.
+    application: Keep the core insight; rebuild the opening, length and examples for the new format.
+    examples:
+      - "Article section on a framework becomes a post that applies the framework to one situation."
+    limitations: Some audiences overlap; space repurposed pieces apart.
+  - slug: content-strategy.sustainable-cadence
+    skill: consistency-and-cadence
+    kind: principle
+    priority: 3
+    title: Choose a cadence you can sustain
+    principle: A steady, sustainable publishing rhythm beats bursts followed by silence.
+    explanation: Audiences build habits around consistent writers. A schedule the writer cannot keep produces rushed, weaker pieces.
+    application: Start with one or two pieces a week and batch ideas in advance.
+    examples: []
+    limitations: Quality should never be sacrificed to hit a schedule.
+  - slug: content-strategy.measure-outcomes
+    skill: measuring-what-matters
+    kind: principle
+    priority: 3
+    title: Measure the outcome the content is for
+    principle: Judge content by the goal it serves, such as inbound conversations, hires or reputation, not only by reactions.
+    explanation: Reaction counts reward broad, shallow content. A post that reaches fewer of the right people can be more valuable.
+    application: Name the goal for each pillar and track a signal for it (replies from target readers, meetings booked, applications).
+    examples: []
+    limitations: Outcome signals are noisy and slow; look at trends, not single posts.

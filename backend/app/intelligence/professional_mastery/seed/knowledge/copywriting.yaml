@@ -1,0 +1,158 @@
+domain: copywriting
+items:
+  - slug: copywriting.hook-specific-tension
+    skill: hook-engineering
+    kind: principle
+    priority: 5
+    title: Open with specific tension
+    principle: A hook works when it creates a specific, unresolved question the rest of the piece answers.
+    explanation: Readers decide in one line whether to continue. Generic openings ("Leadership is hard") give no reason to read on; a concrete tension (a surprising result, a costly mistake, a claim that contradicts common belief) creates a gap the reader wants closed.
+    application: Write three candidate first lines that each contain a concrete detail and an open question. Keep the one whose payoff the body actually delivers.
+    examples:
+      - "We cut our onboarding checklist from 60 items to 12. Ramp time fell by a third."
+      - "The best hire I made last year failed our take-home test."
+    limitations: A hook that promises more than the body delivers damages trust; the tension must be resolved honestly.
+  - slug: copywriting.hook-avoid-clickbait
+    skill: hook-engineering
+    kind: anti_pattern
+    priority: 4
+    title: Clickbait hooks
+    principle: Do not use hooks that withhold the point purely to force a click or a "see more".
+    explanation: Vague teasers ("You won't believe what happened next") and manufactured cliffhangers trade long-term credibility for a short-term click. Professional audiences learn to ignore writers who do this.
+    application: Check that the first line is true, specific and fulfilled by the body. If the hook could precede any post, rewrite it.
+    examples:
+      - "Weak: \"This one thing changed my career forever...\""
+      - "Stronger: \"Writing a one-page weekly update changed how my manager saw my work.\""
+    limitations: Some curiosity is healthy; the problem is curiosity without substance.
+  - slug: copywriting.headline-promise
+    skill: headline-development
+    kind: principle
+    priority: 4
+    title: Headlines make a specific promise
+    principle: A headline should tell the reader what they will get and why it matters to them.
+    explanation: Readers scan headlines to decide what deserves their time. Specific benefits, numbers the writer can support and a clear audience outperform clever but opaque titles.
+    application: Draft a headline that names the reader, the outcome and the method. Remove words that do not change the meaning.
+    examples:
+      - "How first-time managers can run a useful one-to-one in 20 minutes"
+    limitations: Numbers in headlines must be real; do not invent precision.
+  - slug: copywriting.know-the-reader-state
+    skill: audience-psychology
+    kind: principle
+    priority: 5
+    title: Write to the reader's current state
+    principle: Copy should start where the reader is, in their words, before moving them where the writer wants them to go.
+    explanation: People respond to descriptions of their own situation. Opening with the writer's product or opinion forces the reader to translate; opening with their problem, in language they would use, earns recognition.
+    application: Before drafting, write one sentence describing what the reader is worried about today and one describing what they want instead. Use their vocabulary, not internal jargon.
+    examples:
+      - "If your weekly status meeting ends with everyone nodding and nothing changing, ..."
+    limitations: Assumptions about the reader should come from real conversations or data, not stereotypes.
+  - slug: copywriting.awareness-levels
+    skill: audience-psychology
+    kind: framework
+    priority: 4
+    title: Match the message to awareness
+    principle: Readers who do not yet know they have a problem need a different message from readers comparing solutions.
+    explanation: "A useful progression: unaware of the problem, aware of the problem, aware of solutions, aware of your solution, ready to act. Each stage needs a different opening: name the problem, sharpen it, compare approaches, prove your approach, or simply make the next step easy."
+    application: Decide which stage most of the audience is at and choose the opening and level of detail for that stage only.
+    examples:
+      - "Problem-unaware: describe the symptom they see. Solution-aware: explain why your approach differs."
+    limitations: Real audiences are mixed; pick the dominant stage rather than trying to serve all.
+  - slug: copywriting.value-prop-concrete
+    skill: value-proposition
+    kind: principle
+    priority: 5
+    title: State value as a concrete outcome
+    principle: A value proposition names a specific outcome for a specific reader, not a list of features.
+    explanation: Features describe the offer; outcomes describe the reader's life after. Readers buy outcomes they can picture and believe.
+    application: Complete "So that you can..." after each feature. Lead with the strongest, most believable outcome.
+    examples:
+      - "Feature: automated reminders. Outcome: no client invoice goes unpaid for more than a week without a follow-up."
+    limitations: Outcomes must be achievable for typical users; qualify results that depend on circumstances.
+  - slug: copywriting.persuasion-specificity
+    skill: persuasion
+    kind: principle
+    priority: 4
+    title: Specific claims persuade more than general ones
+    principle: Concrete, checkable details are more convincing than broad superlatives.
+    explanation: "\"Saves time\" is easy to dismiss; \"cut our month-end close from six days to three\" invites belief because it can be checked and pictured."
+    application: Replace each adjective of quality (fast, powerful, easy) with the measurable fact behind it, or remove it.
+    examples:
+      - "Instead of \"powerful analytics\", say what question the reader can now answer."
+    limitations: Precision implies accuracy; never invent figures to sound specific.
+  - slug: copywriting.objection-preempt
+    skill: objection-handling
+    kind: principle
+    priority: 4
+    title: Answer the main objection in the copy
+    principle: Identify the single biggest reason a reader would say no and address it directly.
+    explanation: Unanswered doubts do not disappear; they quietly end the decision. Naming the objection shows understanding and builds trust.
+    application: List the top three objections (price, time, risk, relevance). Address the strongest one with proof, a guarantee or a candid trade-off.
+    examples:
+      - "\"Twenty minutes a week sounds like a lot. Here is what it replaces.\""
+    limitations: Addressing too many objections makes copy defensive; prioritise.
+  - slug: copywriting.conversion-one-goal
+    skill: conversion-writing
+    kind: principle
+    priority: 4
+    title: One piece, one goal
+    principle: Copy written to convert should serve a single, clearly defined next step.
+    explanation: Every additional goal competes for the reader's attention and lowers the chance of any action. Clarity about the goal also makes it easier to cut irrelevant material.
+    application: Write the goal in one line before drafting ("reader books a demo"). Remove sentences that do not serve it.
+    examples:
+      - "A post that teaches, promotes a webinar and asks for follow-ups usually achieves none of the three."
+    limitations: Brand-building pieces may have softer goals; still name them.
+  - slug: copywriting.cta-specific-proportionate
+    skill: cta-development
+    kind: principle
+    priority: 5
+    title: Calls to action are specific and proportionate
+    principle: Ask for one concrete action whose size matches the trust the piece has earned.
+    explanation: Vague asks ("thoughts?") produce little; large asks after a short post feel pushy. A good call to action is easy to do now and obviously connected to the value just delivered.
+    application: Name the exact action and its benefit. For cold audiences prefer low-commitment actions such as a reply with one answer or a free resource.
+    examples:
+      - "\"Reply with the one metric you report weekly and I'll suggest a clearer chart.\""
+    limitations: Not every post needs a call to action; reflective pieces can end on the idea.
+  - slug: copywriting.cta-engagement-bait
+    skill: cta-development
+    kind: anti_pattern
+    priority: 3
+    title: Engagement bait
+    principle: Avoid calls to action that ask for reactions or comments unrelated to the content.
+    explanation: "\"Comment YES if you agree\" or \"Like if this resonates\" trains readers to see the writer as chasing metrics and can be deprioritised by platforms."
+    application: If you want comments, ask a genuine question the reader is qualified and motivated to answer.
+    examples:
+      - "Weak: \"Agree? Type 1.\" Stronger: \"What is one meeting you would cancel tomorrow?\""
+    limitations: Questions are fine when they invite real contribution.
+  - slug: copywriting.edit-cut-qualifiers
+    skill: editorial-refinement
+    kind: editorial_rule
+    priority: 4
+    title: Cut empty qualifiers and intensifiers
+    principle: Remove words that add emphasis without adding meaning.
+    explanation: Words like "very", "really", "truly", "incredibly" and "basically" dilute sentences. Strength comes from precise nouns and verbs.
+    application: Search the draft for intensifiers; delete each one and check whether meaning was lost. Usually it was not.
+    examples:
+      - "\"This is a really very important change\" becomes \"This change decides our Q3 roadmap.\""
+    limitations: Occasional intensifiers can carry voice; keep them only when deliberate.
+  - slug: copywriting.edit-read-aloud
+    skill: editorial-refinement
+    kind: editorial_rule
+    priority: 3
+    title: Read the draft aloud
+    principle: Read copy aloud before publishing to catch rhythm problems, repetition and unnatural phrasing.
+    explanation: The ear catches what the eye forgives, such as sentences that run out of breath, accidental rhymes, repeated words and phrases nobody would say.
+    application: Read slowly. Mark every place you stumble or rephrase instinctively, then rewrite those lines.
+    examples: []
+    limitations: Written forms such as tables or lists are not meant to sound like speech.
+  - slug: copywriting.example-before-after
+    skill: editorial-refinement
+    kind: example
+    priority: 3
+    title: Before-and-after edit of a promotional post
+    principle: Tight copy replaces abstractions with the reader's problem and a concrete outcome.
+    explanation: This worked example shows how the same message improves when vague claims are replaced with specifics and one ask.
+    application: Use it as a pattern when editing promotional drafts.
+    examples:
+      - "Before: \"Excited to announce our innovative new platform that will revolutionise how teams collaborate!\""
+      - "After: \"Teams lose about an hour a week hunting for the latest version of a document. We built a shared changelog so nobody has to ask 'is this the final one?' again. Free for teams under ten.\""
+    limitations: The \"about an hour\" figure in the example must come from the writer's own data in real use.

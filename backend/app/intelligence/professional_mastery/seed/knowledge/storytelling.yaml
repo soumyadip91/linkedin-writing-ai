@@ -1,0 +1,128 @@
+domain: storytelling
+items:
+  - slug: storytelling.start-in-scene
+    skill: scene-development
+    kind: principle
+    priority: 5
+    title: Start in the scene
+    principle: Open a story inside a specific moment rather than with background or a summary of the lesson.
+    explanation: Context delivered before the reader cares feels like homework. Dropping the reader into a concrete moment (a place, an action, a line of dialogue) creates immediate engagement, and context can be woven in once they are invested.
+    application: Find the most vivid moment in the story and make it the first line. Move background to the second or third paragraph, trimmed to what the reader needs.
+    examples:
+      - "\"The client hung up eleven minutes into our pitch.\""
+    limitations: Very short posts may need one line of framing so the reader knows why the story is relevant.
+  - slug: storytelling.concrete-detail
+    skill: scene-development
+    kind: principle
+    priority: 4
+    title: One concrete detail beats three adjectives
+    principle: Specific, observed details make a scene believable; adjectives ask the reader to take the writer's word for it.
+    explanation: '"It was a tense meeting" tells; "Nobody touched the pastries" shows. Concrete details are also what make a story recognisably the writer''s own rather than generic.'
+    application: For each scene, note one sensory or situational detail only someone who was there would know. Replace a descriptive adjective with it.
+    examples:
+      - "\"The whiteboard still had last quarter's targets on it.\""
+    limitations: Details must be true; invented colour in a professional story is a credibility risk.
+  - slug: storytelling.conflict-drives
+    skill: conflict
+    kind: principle
+    priority: 5
+    title: No conflict, no story
+    principle: A story needs a problem, obstacle or choice that matters to someone in it.
+    explanation: Without something at stake, events are only a sequence. The conflict can be small (a difficult conversation, a wrong assumption) but it must be real and felt.
+    application: State the conflict in one sentence before drafting ("I had to choose between X and Y"). If you cannot, you have an anecdote, not a story.
+    examples:
+      - "\"I could ship on time with a known bug, or tell the client we would be two weeks late.\""
+    limitations: Do not inflate stakes; proportion keeps professional stories credible.
+  - slug: storytelling.tension-open-question
+    skill: narrative-tension
+    kind: principle
+    priority: 4
+    title: Keep a question open
+    principle: Tension comes from a question the reader wants answered and the writer delays answering, but not for too long.
+    explanation: Revealing the outcome early removes the reason to keep reading. Holding it until the turning point keeps attention while the context builds meaning.
+    application: Identify the story's central question (will it work, who was right, what did she say). Answer it at the turning point, not in the first paragraph.
+    examples: []
+    limitations: In a short post the delay is a few lines; stretching it feels manipulative.
+  - slug: storytelling.turning-point-structure
+    skill: story-structure
+    kind: framework
+    priority: 5
+    title: Context, conflict, turning point, insight
+    principle: A dependable short-story shape moves from setup to a problem, to the moment things change, to what it means.
+    explanation: "Context gives just enough setting; conflict names what is at stake; the turning point is the decision, discovery or event that changes the situation; insight states what the writer (and reader) can take from it. The turning point is the heart: if it is missing the story stalls."
+    application: Draft one line for each stage before writing the full story. Cut anything that does not serve one of the four.
+    examples:
+      - "Context: first week as a manager. Conflict: a senior engineer ignored every request. Turning point: I asked what he thought the team should stop doing. Insight: authority starts with listening."
+    limitations: It is a scaffold, not a formula; experienced writers vary order (for example opening on the turning point).
+  - slug: storytelling.before-after-structure
+    skill: story-structure
+    kind: framework
+    priority: 3
+    title: Before, change, after
+    principle: Transformation stories contrast a clear before and after and make the cause of the change explicit.
+    explanation: Readers learn from the mechanism of change, not just the result. The middle, what actually changed and why, carries the value.
+    application: "Spend most words on the change itself: the decision, experiment or realisation."
+    examples: []
+    limitations: Avoid implying the change was effortless or guaranteed.
+  - slug: storytelling.earned-insight
+    skill: insight-extraction
+    kind: principle
+    priority: 5
+    title: The lesson must be earned by the events
+    principle: The insight should follow specifically from what happened in the story, not be a general truth attached to it.
+    explanation: When any story could precede the moral, readers feel lectured. An earned insight is one only this story could produce.
+    application: Test the insight by asking whether it would still make sense after a completely different story. If yes, make it more specific to these events.
+    examples:
+      - "Generic: \"Always communicate.\" Earned: \"Telling the client about the delay on day one bought us more patience than delivering on time ever had.\""
+    limitations: Some stories are best left with an implied lesson; do not force one.
+  - slug: storytelling.no-moralising
+    skill: insight-extraction
+    kind: anti_pattern
+    priority: 4
+    title: Moralising endings
+    principle: Avoid closing a story with a list of morals or a sermon addressed to the reader.
+    explanation: Paragraphs of "the lesson here is..." followed by several generic takeaways undercut the story's power and signal low trust in the reader.
+    application: End on the most specific line, often the turning point's consequence or one sentence of reflection.
+    examples: []
+    limitations: Educational pieces may legitimately end with takeaways; storytelling mode should not.
+  - slug: storytelling.specific-characters
+    skill: character-development
+    kind: principle
+    priority: 3
+    title: Show people through what they do and say
+    principle: Characters become real through specific actions and words, not labels.
+    explanation: '"A difficult stakeholder" is a label; "She read every slide aloud, then asked what we had not shown her" is a person.'
+    application: Give each person in the story one characteristic action or line. Protect privacy by omitting identifying details unless the person agreed.
+    examples: []
+    limitations: Never quote real people inaccurately; paraphrase and say so if you are unsure of exact words.
+  - slug: storytelling.emotional-arc
+    skill: emotional-progression
+    kind: principle
+    priority: 3
+    title: Let feeling change through the piece
+    principle: A story should move the reader through at least one change in feeling, such as worry to relief or confidence to doubt.
+    explanation: Flat emotional tone makes even important events feel minor. The change usually aligns with the turning point.
+    application: Name the reader's feeling at the start and at the end. Make sure the turning point causes the shift.
+    examples: []
+    limitations: Emotional manipulation, such as exaggerated hardship for sympathy, erodes trust.
+  - slug: storytelling.narrative-selection
+    skill: narrative-construction
+    kind: principle
+    priority: 4
+    title: Choose events that serve the point
+    principle: Good narrative construction is mostly omission; include only events that build toward the turning point.
+    explanation: Real events are messy and long. Readers follow a story more easily when every beat is connected to the central conflict.
+    application: List all events, then strike any whose removal would not change the meaning.
+    examples: []
+    limitations: Compressing time is fine; changing what happened is not.
+  - slug: storytelling.example-failure-story
+    skill: story-structure
+    kind: example
+    priority: 3
+    title: Example of a short professional failure story
+    principle: A failure story is credible when it shows the cost, the writer's part in it and what changed.
+    explanation: This example follows context, conflict, turning point, insight in under 150 words.
+    application: Use the shape, not the content, as a reference.
+    examples:
+      - "\"Our launch email went to 40,000 people with a broken link. I had skipped the test send to save ten minutes. The fix took an hour; the apology email got more replies than the launch. Two things changed that week: every send now has a second reviewer, and I stopped treating checklists as optional when I am in a hurry, which is exactly when they matter.\""
+    limitations: The example is illustrative and not a real event.
