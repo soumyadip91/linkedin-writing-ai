@@ -18,7 +18,11 @@ class EmbeddingProvider(Protocol):
     model_id: str
     dimensions: int
 
+    last_usage_tokens: int
+
     async def embed(self, texts: list[str], input_type: Literal["document", "query"]) -> list[list[float]]: ...
+
+    async def rerank(self, query: str, documents: list[str], top_k: int) -> list[tuple[int, float]]: ...
 
 
 class SearchProvider(Protocol):

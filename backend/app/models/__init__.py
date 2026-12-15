@@ -12,6 +12,21 @@ from app.models.identity import (
     user_roles,
 )
 from app.models.infrastructure import AiUsage, AuditLog, BackgroundJob
+from app.models.resources import (
+    Resource,
+    ResourceCategory,
+    ResourceCollection,
+    ResourceCollectionItem,
+    ResourceEmbedding,
+    ResourceFile,
+    ResourceMetadata,
+    ResourceProcessingJob,
+    ResourceSegment,
+    ResourceTag,
+    ResourceTagLink,
+    ResourceUrl,
+    ResourceUsagePermission,
+)
 
 __all__ = [
     "AiUsage",
@@ -21,6 +36,19 @@ __all__ = [
     "Base",
     "EmailToken",
     "Permission",
+    "Resource",
+    "ResourceCategory",
+    "ResourceCollection",
+    "ResourceCollectionItem",
+    "ResourceEmbedding",
+    "ResourceFile",
+    "ResourceMetadata",
+    "ResourceProcessingJob",
+    "ResourceSegment",
+    "ResourceTag",
+    "ResourceTagLink",
+    "ResourceUrl",
+    "ResourceUsagePermission",
     "Role",
     "User",
     "UserProfile",

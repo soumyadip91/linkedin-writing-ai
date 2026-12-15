@@ -8,9 +8,10 @@ import { Button } from "@/components/ui/button";
 import { useLogout, type Me } from "@/lib/auth";
 import { cn } from "@/lib/utils";
 
-// Only sections that exist are listed. Later phases add Writing DNA, Resources, Research and Drafts.
+// Only sections that exist are listed. Later phases add Writing DNA, Research and Drafts.
 const NAV = [
   { href: "/dashboard", label: "Dashboard" },
+  { href: "/resources", label: "Resources" },
   { href: "/settings", label: "Settings" },
 ];
 
@@ -28,10 +29,10 @@ export function AppShell({ me, children }: { me: Me; children: ReactNode }) {
                 <Link
                   key={item.href}
                   href={item.href}
-                  aria-current={pathname === item.href ? "page" : undefined}
+                  aria-current={isActive(pathname, item.href) ? "page" : undefined}
                   className={cn(
                     "rounded-md px-3 py-1.5 text-sm hover:bg-muted",
-                    pathname === item.href && "bg-muted font-medium",
+                    isActive(pathname, item.href) && "bg-muted font-medium",
                   )}
                 >
                   {item.label}
@@ -50,4 +51,8 @@ export function AppShell({ me, children }: { me: Me; children: ReactNode }) {
       <main className="mx-auto max-w-5xl px-4 py-8">{children}</main>
     </div>
   );
+}
+
+function isActive(pathname: string, href: string): boolean {
+  return pathname === href || pathname.startsWith(`${href}/`);
 }

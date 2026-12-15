@@ -15,6 +15,7 @@ COPY --chown=app:app alembic.ini ./
 COPY --chown=app:app app ./app
 COPY --chown=app:app config ./config
 COPY --chown=app:app migrations ./migrations
+RUN mkdir -p /app/.data/objects && chown -R app:app /app/.data
 USER app
 EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=5s CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health/live')"

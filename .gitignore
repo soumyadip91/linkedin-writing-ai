@@ -26,6 +26,7 @@ playwright-report/
 test-results/
 
 # Local data
+.data/
 dump.rdb
 *.sqlite3
 .DS_Store

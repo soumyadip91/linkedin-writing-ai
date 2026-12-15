@@ -14,6 +14,7 @@ from app.core.config import get_settings
 from app.core.db import create_worker_engine, set_system_context
 from app.core.logging import configure_logging
 from app.domain.jobs.service import create_job, send_to_broker
+from app.domain.resources import pipeline  # noqa: F401 - registers resource handlers
 from app.workers import handlers  # noqa: F401 - registers handlers
 from app.workers.celery_app import celery_app
 from app.workers.handlers import AUTH_PURGE

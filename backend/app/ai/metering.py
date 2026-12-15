@@ -2,16 +2,17 @@
 
 from __future__ import annotations
 
+import time
 import uuid
 from dataclasses import dataclass
 from decimal import Decimal
 from functools import lru_cache
-from typing import Any
+from typing import Any, Literal
 
 import yaml
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from app.ai.registry import BACKEND_ROOT, task_config, text_provider
+from app.ai.registry import BACKEND_ROOT, embedding_provider, task_config, text_provider
 from app.ai.types import (
     AIBudgetExceeded,
     AIConfigurationError,
@@ -147,3 +148,56 @@ async def generate_metered(
         )
     )
     return result
+
+
+async def embed_metered(
+    session: AsyncSession,
+    scope: CallScope,
+    texts: list[str],
+    input_type: Literal["document", "query"],
+    *,
+    task: str = "embed",
+) -> list[list[float]]:
+    """Embed texts and record token usage and cost (errors recorded in their own transaction)."""
+    provider = embedding_provider()
+    started = time.perf_counter()
+    try:
+        vectors = await provider.embed(texts, input_type)
+    except AIError as exc:
+        async with async_sessionmaker(session.bind)() as usage_session, usage_session.begin():
+            await set_system_context(usage_session)
+            usage_session.add(
+                AiUsage(
+                    workspace_id=scope.workspace_id,
+                    user_id=scope.user_id,
+                    job_id=scope.job_id,
+                    step_key=scope.step_key,
+                    task=task,
+                    provider=provider.name,
+                    model=provider.model_id,
+                    cost_usd=Decimal(0),
+                    price_table_version=price_table_version(),
+                    outcome="error",
+                    error_code=exc.code,
+                )
+            )
+        raise
+    tokens = provider.last_usage_tokens
+    session.add(
+        AiUsage(
+            workspace_id=scope.workspace_id,
+            user_id=scope.user_id,
+            job_id=scope.job_id,
+            step_key=scope.step_key,
+            task=task,
+            provider=provider.name,
+            model=provider.model_id,
+            input_tokens=tokens,
+            output_tokens=0,
+            cost_usd=cost_usd(provider.model_id, Usage(input_tokens=tokens)),
+            price_table_version=price_table_version(),
+            latency_ms=int((time.perf_counter() - started) * 1000),
+            outcome="ok",
+        )
+    )
+    return vectors

@@ -1,0 +1,52 @@
+{
+  "description": "Retrieval golden set for the resource library. Corpus documents are synthetic test fixtures written for evaluation; each query names the document and the section that should answer it. Queries mix exact wording (keyword-friendly) and paraphrase (semantic-friendly).",
+  "version": 1,
+  "documents": [
+    {
+      "title": "Writing hooks that stop the scroll",
+      "body": "# Writing hooks that stop the scroll\n\n## Why the first line matters\n\nOn LinkedIn only the first two lines show before the see more cut. Readers decide in under two seconds whether to expand a post, so the opening line carries most of the distribution weight.\n\n## Patterns that work\n\nSpecific numbers outperform vague claims. A contrarian statement backed by experience invites readers to keep going. Starting in the middle of a story creates an open loop the reader wants to close.\n\n## Patterns to avoid\n\nClickbait questions, generic motivational quotes and announcing that you are humbled all lower trust. Avoid hooks that promise more than the post delivers."
+    },
+    {
+      "title": "Pricing strategy for B2B SaaS",
+      "body": "# Pricing strategy for B2B SaaS\n\n## Value metric\n\nChoose a value metric that grows with the customer's success, such as seats, transactions or tracked revenue. A good metric is easy to understand and hard to game.\n\n## Packaging tiers\n\nThree tiers usually suffice: an entry plan for small teams, a growth plan with collaboration features and an enterprise plan with security, single sign-on and audit logs.\n\n## Discounting discipline\n\nUncontrolled discounting trains buyers to wait for the end of the quarter. Require approval for any discount above fifteen percent and trade discounts for longer commitments."
+    },
+    {
+      "title": "Hiring the first sales leader",
+      "body": "# Hiring the first sales leader\n\n## Timing\n\nFounders should sell until they have a repeatable playbook and at least ten customers who bought without a personal relationship. Hiring a sales leader earlier usually fails.\n\n## Profile\n\nLook for someone who has built a team from zero at a similar contract size, not a manager from a large company who inherited a working machine.\n\n## Compensation\n\nOn-target earnings are typically split evenly between base salary and variable commission, with an accelerator above quota."
+    },
+    {
+      "title": "Customer research interviews",
+      "body": "# Customer research interviews\n\n## Recruiting participants\n\nRecruit recent buyers and recent churned customers; they remember the decision clearly. Offer a modest incentive and keep calls to thirty minutes.\n\n## Asking about past behaviour\n\nAsk what people did, not what they would do. Questions about the last time they faced the problem reveal real priorities and the alternatives they considered.\n\n## Synthesising findings\n\nTag notes by job to be done and by trigger event, then look for patterns that appear in at least five interviews before acting on them."
+    },
+    {
+      "title": "Remote team rituals",
+      "body": "# Remote team rituals\n\n## Asynchronous updates\n\nA written weekly update replaces most status meetings. Each person shares progress, plans and blockers in a shared document before Monday noon.\n\n## Building connection\n\nDistributed teams need deliberate social time: a monthly virtual coffee rotation and an in-person offsite twice a year keep relationships strong.\n\n## Meeting hygiene\n\nEvery meeting needs an agenda shared a day ahead, a named decision owner and written notes. Cancel recurring meetings that no longer have a purpose."
+    },
+    {
+      "title": "Measuring content performance",
+      "body": "# Measuring content performance\n\n## Metrics that matter\n\nImpressions show reach, but comments from your target audience and profile visits show resonance. Track saves and shares as signals of lasting value.\n\n## Attribution\n\nAsk new leads how they heard about you. Self-reported attribution captures dark social influence that analytics tools miss.\n\n## Review cadence\n\nReview performance monthly rather than daily. Look at topics and formats across at least eight posts before changing strategy."
+    }
+  ],
+  "queries": [
+    {"query": "first two lines see more cut", "document": "Writing hooks that stop the scroll", "section": "Why the first line matters"},
+    {"query": "how should I open a post so people keep reading", "document": "Writing hooks that stop the scroll", "section": "Why the first line matters"},
+    {"query": "contrarian statement open loop story", "document": "Writing hooks that stop the scroll", "section": "Patterns that work"},
+    {"query": "clickbait humbled generic quotes", "document": "Writing hooks that stop the scroll", "section": "Patterns to avoid"},
+    {"query": "value metric seats transactions", "document": "Pricing strategy for B2B SaaS", "section": "Value metric"},
+    {"query": "enterprise plan single sign-on audit logs", "document": "Pricing strategy for B2B SaaS", "section": "Packaging tiers"},
+    {"query": "stop buyers waiting for end of quarter deals", "document": "Pricing strategy for B2B SaaS", "section": "Discounting discipline"},
+    {"query": "when to hire a sales leader repeatable playbook", "document": "Hiring the first sales leader", "section": "Timing"},
+    {"query": "on-target earnings base salary commission", "document": "Hiring the first sales leader", "section": "Compensation"},
+    {"query": "built a team from zero similar contract size", "document": "Hiring the first sales leader", "section": "Profile"},
+    {"query": "recruit churned customers for interviews", "document": "Customer research interviews", "section": "Recruiting participants"},
+    {"query": "ask what people did not what they would do", "document": "Customer research interviews", "section": "Asking about past behaviour"},
+    {"query": "job to be done trigger event patterns", "document": "Customer research interviews", "section": "Synthesising findings"},
+    {"query": "written weekly update instead of status meetings", "document": "Remote team rituals", "section": "Asynchronous updates"},
+    {"query": "virtual coffee offsite distributed teams", "document": "Remote team rituals", "section": "Building connection"},
+    {"query": "agenda decision owner cancel recurring meetings", "document": "Remote team rituals", "section": "Meeting hygiene"},
+    {"query": "comments profile visits saves shares", "document": "Measuring content performance", "section": "Metrics that matter"},
+    {"query": "self-reported attribution dark social", "document": "Measuring content performance", "section": "Attribution"},
+    {"query": "how often to review post analytics", "document": "Measuring content performance", "section": "Review cadence"},
+    {"query": "what makes buyers trust a seller", "document": "Writing hooks that stop the scroll", "section": "Patterns to avoid"}
+  ]
+}

@@ -20,8 +20,13 @@ os.environ.update(
         "ARGON2_MEMORY_COST_KIB": "8192",
         "FRONTEND_URL": "http://localhost:3000",
         "CORS_ORIGINS": "http://localhost:3000",
+        "STORAGE_BACKEND": "local",
+        "STORAGE_LOCAL_DIR": "/tmp/writing-ai-test-objects",
     }
 )
+# Tests never reach paid providers: provider doubles are installed explicitly where needed.
+os.environ.pop("VOYAGE_API_KEY", None)
+os.environ.pop("ANTHROPIC_API_KEY", None)
 os.environ.setdefault("DATABASE_URL", "postgresql+asyncpg://writing_ai:writing_ai@127.0.0.1:5432/writing_ai_test")
 os.environ.setdefault("REDIS_URL", "redis://127.0.0.1:6379/15")
 
@@ -53,6 +58,9 @@ def _alembic_config() -> Config:
     return cfg
 
 
+SYSTEM_ROWS: list[dict[str, object]] = []
+
+
 @pytest.fixture(scope="session", autouse=True)
 def migrated_database() -> None:
     cfg = _alembic_config()
@@ -60,14 +68,39 @@ def migrated_database() -> None:
     command.upgrade(cfg, "head")
 
 
+async def _restore_system_rows(conn: object) -> None:
+    """TRUNCATE ... CASCADE also empties tables that reference workspaces, including the system categories
+    seeded by migrations; put them back so every test starts from the migrated state."""
+    if not SYSTEM_ROWS:
+        return
+    await conn.execute(  # type: ignore[attr-defined]
+        text("SELECT set_config('app.rls_bypass', 'on', true)")
+    )
+    await conn.execute(  # type: ignore[attr-defined]
+        text(
+            "INSERT INTO resource_categories (id, workspace_id, name, slug, is_system, created_at, updated_at) "
+            "VALUES (:id, NULL, :name, :slug, true, now(), now()) ON CONFLICT DO NOTHING"
+        ),
+        SYSTEM_ROWS,
+    )
+
+
 @pytest.fixture(autouse=True)
 async def clean_state(migrated_database: None) -> AsyncIterator[None]:
+    if not SYSTEM_ROWS:
+        async with get_engine().begin() as conn:
+            await conn.execute(text("SELECT set_config('app.rls_bypass', 'on', true)"))
+            rows = await conn.execute(
+                text("SELECT id, name, slug FROM resource_categories WHERE workspace_id IS NULL AND is_system")
+            )
+            SYSTEM_ROWS.extend({"id": r.id, "name": r.name, "slug": r.slug} for r in rows)
     yield
     async with get_engine().begin() as conn:
         rows = await conn.execute(text("SELECT tablename FROM pg_tables WHERE schemaname = 'public'"))
         tables = [r[0] for r in rows if r[0] not in KEEP_TABLES]
         if tables:
             await conn.execute(text(f"TRUNCATE {', '.join(tables)} CASCADE"))
+        await _restore_system_rows(conn)
     await get_redis().flushdb()
     outbox = get_email_sender()
     assert isinstance(outbox, MemoryEmailSender)
