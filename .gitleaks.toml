@@ -1,0 +1,20 @@
+# Default gitleaks rules plus an allowlist for values that are deliberately public:
+# local-development credentials and fixed test passwords. Real secrets live only in the deployment's
+# secret store and in untracked .env files.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Local development and test fixtures"
+paths = [
+  '''^backend/tests/''',
+  '''^frontend/src/.*\.test\.tsx?$''',
+  '''(^|/)\.env\.example$''',
+  '''^frontend/pnpm-lock\.yaml$''',
+  '''^backend/uv\.lock$''',
+]
+regexes = [
+  '''writing_ai:writing_ai@''',
+  '''POSTGRES_PASSWORD: postgres''',
+  '''dev-only-change-me''',
+]
