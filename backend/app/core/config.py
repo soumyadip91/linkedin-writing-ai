@@ -124,6 +124,16 @@ class Settings(BaseSettings):
     workspace_max_resources: int = 2000
     workspace_max_storage_bytes: int = 5 * 1024 * 1024 * 1024
 
+    # --- writing DNA (thresholds are configuration; docs/INTELLIGENCE.md §5.4) ---
+    dna_sample_max_chars: int = 50_000
+    dna_min_samples: int = 3
+    dna_min_words: int = 800
+    dna_established_samples: int = 8
+    dna_established_words: int = 3000
+    dna_max_samples_per_analysis: int = 60
+    dna_analysis_concurrency: int = 4
+    workspace_max_writing_samples: int = 500
+
     # --- fetcher (URL imports) ---
     fetch_user_agent: str = "WritingIntelligenceBot/0.1 (+https://example.invalid/bot)"
     fetch_connect_timeout_seconds: float = 5.0

@@ -39,8 +39,13 @@ class AnthropicProvider:
         }
         if request.system:
             params["system"] = request.system
+        output_config: dict[str, Any] = {}
         if cfg.effort:
-            params["output_config"] = {"effort": cfg.effort}
+            output_config["effort"] = cfg.effort
+        if request.json_schema is not None:
+            output_config["format"] = {"type": "json_schema", "schema": request.json_schema}
+        if output_config:
+            params["output_config"] = output_config
         if request.cache_prefix:
             params["cache_control"] = {"type": "ephemeral"}
 

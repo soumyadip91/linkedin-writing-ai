@@ -13,6 +13,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from app.core.config import get_settings
 from app.core.db import create_worker_engine, set_system_context
 from app.core.logging import configure_logging
+from app.domain.dna import pipeline as dna_pipeline  # noqa: F401 - registers Writing DNA handlers
 from app.domain.jobs.service import create_job, send_to_broker
 from app.domain.resources import pipeline  # noqa: F401 - registers resource handlers
 from app.workers import handlers  # noqa: F401 - registers handlers

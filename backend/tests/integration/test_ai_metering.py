@@ -178,6 +178,24 @@ async def test_adapter_builds_request_with_fallback_and_effort() -> None:
     assert result.provider_request_id == "req_abc" and not result.served_by_fallback
 
 
+async def test_adapter_sends_structured_output_schema_with_effort() -> None:
+    provider, client = _adapter(_Resp("end_turn", model="claude-haiku-5-5"))
+    schema = {
+        "type": "object",
+        "properties": {"a": {"type": "string"}},
+        "required": ["a"],
+        "additionalProperties": False,
+    }
+    request = GenerationRequest(
+        config=registry.task_config("dna_sample_analysis"), messages=[Message("user", "hi")], json_schema=schema
+    )
+    await provider.generate(request)
+    assert client.messages.kwargs["output_config"] == {
+        "effort": "medium",
+        "format": {"type": "json_schema", "schema": schema},
+    }
+
+
 async def test_adapter_uses_plain_endpoint_without_fallback() -> None:
     provider, client = _adapter(_Resp("end_turn", model="claude-haiku-5-5"))
     await provider.generate(_request("classify_intent"))
