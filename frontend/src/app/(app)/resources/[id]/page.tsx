@@ -22,6 +22,7 @@ import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { api, unwrap } from "@/lib/api/client";
 import { ApiError, errorMessage } from "@/lib/api/errors";
+import { useProjects } from "@/lib/content";
 import { useImportResource } from "@/lib/dna";
 import {
   CLASSIFICATION_LABELS,
@@ -504,6 +505,10 @@ function PermissionsForm({ resource }: { resource: ResourceDetail }) {
   const [scope, setScope] = useState(initial.scope);
   const [allowed, setAllowed] = useState<string[]>(initial.allowed_systems);
   const [excluded, setExcluded] = useState<string[]>(initial.excluded_systems);
+  const [projectIds, setProjectIds] = useState<string[]>(
+    initial.project_ids ?? [],
+  );
+  const projects = useProjects();
 
   const toggle = (list: string[], key: string) =>
     list.includes(key) ? list.filter((k) => k !== key) : [...list, key];
@@ -529,11 +534,34 @@ function PermissionsForm({ resource }: { resource: ResourceDetail }) {
             <option value="collection_only">
               Only when working within one of its collections
             </option>
-            <option value="selected_projects" disabled>
-              Selected projects (available once projects exist)
-            </option>
+            <option value="selected_projects">Only selected projects</option>
           </Select>
         </FormField>
+        {scope === "selected_projects" ? (
+          <fieldset className="grid gap-1">
+            <legend className="mb-1 text-sm font-medium">Projects</legend>
+            {projects.data?.length ? (
+              projects.data.map((p) => (
+                <label key={p.id} className="flex items-center gap-2 text-sm">
+                  <input
+                    type="checkbox"
+                    checked={projectIds.includes(p.id)}
+                    onChange={() => setProjectIds(toggle(projectIds, p.id))}
+                  />
+                  {p.title}
+                </label>
+              ))
+            ) : (
+              <p className="text-sm text-muted-foreground">
+                No projects yet. Create one in the{" "}
+                <Link href="/studio" className="underline">
+                  Writing Studio
+                </Link>
+                .
+              </p>
+            )}
+          </fieldset>
+        ) : null}
         <div className="grid gap-4 sm:grid-cols-2">
           <fieldset className="grid gap-1">
             <legend className="mb-1 text-sm font-medium">Allowed</legend>
@@ -578,6 +606,8 @@ function PermissionsForm({ resource }: { resource: ResourceDetail }) {
                     (a) => !excluded.includes(a),
                   ) as never,
                   excluded_systems: excluded as never,
+                  project_ids:
+                    scope === "selected_projects" ? projectIds : [],
                 },
               })
             }

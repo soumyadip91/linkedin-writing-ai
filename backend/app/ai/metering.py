@@ -20,6 +20,7 @@ from app.ai.types import (
     GenerationRequest,
     GenerationResult,
     Message,
+    StreamSink,
     Usage,
 )
 from app.core.config import get_settings
@@ -93,6 +94,7 @@ async def generate_metered(
     system: str | None = None,
     estimated_input_tokens: int | None = None,
     json_schema: dict[str, Any] | None = None,
+    stream: StreamSink | None = None,
 ) -> GenerationResult:
     """Run a generation task with a budget precheck, and record usage and cost whatever the outcome."""
     cfg = task_config(task)
@@ -104,7 +106,7 @@ async def generate_metered(
     provider = text_provider(cfg.provider)
     try:
         result = await provider.generate(
-            GenerationRequest(config=cfg, messages=messages, system=system, json_schema=json_schema)
+            GenerationRequest(config=cfg, messages=messages, system=system, json_schema=json_schema, stream=stream)
         )
     except AIError as exc:
         # Recorded in its own transaction so the record survives the caller's rollback.

@@ -47,6 +47,7 @@ from app.core.db import get_engine
 from app.core.redis import get_redis
 from app.domain.email.sender import MemoryEmailSender, get_email_sender
 from tests.dna_support import writer  # noqa: F401 - shared fixture for Writing DNA tests
+from tests.generation_support import gen_env  # noqa: F401 - shared fixture for generation tests
 from tests.research_support import research_env  # noqa: F401 - shared fixture for Research tests
 
 BACKEND = Path(__file__).resolve().parents[1]

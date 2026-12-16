@@ -23,6 +23,7 @@ from app.core.db import workspace_session
 from app.core.logging import get_logger
 from app.domain.fetcher.client import FetchError, FetchResult, SafeFetcher
 from app.domain.fetcher.policy import FetchBlocked
+from app.domain.jobs.service import dispatch
 from app.domain.research import brief as brief_mod
 from app.domain.research import prompts
 from app.domain.research.analysis import Evidence, build_claims, parse_claims, verify_quote
@@ -571,23 +572,44 @@ async def _finish_failed(ctx: JobContext, session_id: uuid.UUID, status: str, co
         )
 
 
+async def _resume_generation(ctx: JobContext, session_id: uuid.UUID) -> None:
+    """Queue drafts that were waiting for this research (docs/INTELLIGENCE.md §8.1 step 8)."""
+    from app.domain.generation.service import resume_waiting_runs
+
+    assert ctx.workspace_id is not None
+    try:
+        async with workspace_session(ctx.workspace_id, ctx.sessionmaker) as db:
+            jobs = await resume_waiting_runs(db, session_id)
+        if jobs:
+            await dispatch(jobs)
+    except Exception as exc:  # noqa: BLE001 - the run page resumes waiting runs again when it is opened
+        log.warning("generation_resume_failed", session_id=str(session_id), error_type=type(exc).__name__)
+
+
 @job_handler(RUN_RESEARCH, queue="research", timeout_seconds=1200)
 async def run_research(ctx: JobContext) -> dict[str, Any]:
     session_id = uuid.UUID(ctx.payload["session_id"])
     try:
-        return await _run(ctx, session_id)
+        result = await _run(ctx, session_id)
+        await _resume_generation(ctx, session_id)
+        return result
     except RetryableJobError as exc:
         # The runner retries up to max_attempts; record the failure so a final attempt leaves an honest state.
         await _finish_failed(ctx, session_id, "failed", exc.code, exc.message)
+        if ctx.attempt >= 2:  # research jobs are created with max_attempts=2
+            await _resume_generation(ctx, session_id)
         raise
     except JobError as exc:
         await _finish_failed(ctx, session_id, "failed", exc.code, exc.message)
+        await _resume_generation(ctx, session_id)
         raise
     except JobCancelled:
         await _finish_failed(ctx, session_id, "cancelled", "cancelled", "Research was cancelled.")
+        await _resume_generation(ctx, session_id)
         raise
     except Exception:
         await _finish_failed(ctx, session_id, "failed", "internal_error", "Something went wrong during research.")
+        await _resume_generation(ctx, session_id)
         raise
 
 

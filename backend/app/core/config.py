@@ -156,6 +156,17 @@ class Settings(BaseSettings):
     # Two statistics on the same metric conflict when they differ by more than this fraction.
     research_conflict_tolerance: float = 0.2
 
+    # --- generation (docs/INTELLIGENCE.md §8) ---
+    generation_max_runs_per_month: int = 200
+    generation_max_active_runs: int = 3
+    # Input token budget for the drafting prompt (§8.3). Articles and newsletters use twice the slot budgets.
+    generation_input_target_tokens: int = 16_000
+    generation_input_ceiling_tokens: int = 24_000
+    generation_exemplars: int = 3
+    generation_resource_passages: int = 10
+    generation_knowledge_items: int = 8
+    generation_research_claims: int = 12
+
     # --- fetcher (URL imports) ---
     fetch_user_agent: str = "WritingIntelligenceBot/0.1 (+https://example.invalid/bot)"
     fetch_connect_timeout_seconds: float = 5.0

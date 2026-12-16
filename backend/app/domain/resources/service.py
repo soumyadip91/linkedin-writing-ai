@@ -24,6 +24,7 @@ from app.domain.resources.files import SniffedFile, safe_filename
 from app.domain.resources.permissions import default_allowed_systems
 from app.domain.resources.pipeline import queue_fetch, queue_processing
 from app.domain.storage import get_storage, new_key
+from app.models.content import ContentProject, ResourcePermissionProject
 from app.models.resources import (
     INTELLIGENCE_SYSTEMS,
     PERMISSION_SCOPES,
@@ -407,15 +408,44 @@ async def set_collections(session: AsyncSession, resource: Resource, collection_
     await session.flush()
 
 
+async def permission_project_ids(session: AsyncSession, resource_id: uuid.UUID) -> list[uuid.UUID]:
+    rows = await session.scalars(
+        select(ResourcePermissionProject.project_id)
+        .where(ResourcePermissionProject.resource_id == resource_id)
+        .order_by(ResourcePermissionProject.project_id)
+    )
+    return list(rows)
+
+
+async def set_permission_projects(
+    session: AsyncSession, resource: Resource, scope: str, project_ids: Sequence[uuid.UUID]
+) -> None:
+    """Projects a `selected_projects` resource may be used in. Other scopes keep no project rows."""
+    await session.execute(delete(ResourcePermissionProject).where(ResourcePermissionProject.resource_id == resource.id))
+    if scope != "selected_projects":
+        return
+    ids = list(dict.fromkeys(project_ids))
+    if not ids:
+        raise ValidationFailed("Choose at least one project for this resource.", code="projects_required")
+    found = set(
+        await session.scalars(
+            select(ContentProject.id).where(ContentProject.id.in_(ids), ContentProject.deleted_at.is_(None))
+        )
+    )
+    if found != set(ids):
+        raise ValidationFailed("Unknown project.", code="invalid_project")
+    session.add_all(
+        ResourcePermissionProject(resource_id=resource.id, project_id=pid, workspace_id=resource.workspace_id)
+        for pid in ids
+    )
+    await session.flush()
+
+
 def validate_permission(
     resource: Resource, scope: str, allowed: Sequence[str], excluded: Sequence[str]
 ) -> tuple[str, list[str], list[str]]:
     if scope not in PERMISSION_SCOPES:
         raise ValidationFailed("Unknown permission scope.", code="invalid_scope")
-    if scope == "selected_projects":
-        raise ValidationFailed(
-            "Limiting a resource to selected projects becomes available once projects exist.", code="scope_unavailable"
-        )
     for value in (*allowed, *excluded):
         if value not in INTELLIGENCE_SYSTEMS:
             raise ValidationFailed(f"Unknown intelligence system: {value}.", code="invalid_system")
@@ -462,6 +492,7 @@ async def update_resource(session: AsyncSession, resource: Resource, changes: di
         resource.permission.scope = scope
         resource.permission.allowed_systems = allowed
         resource.permission.excluded_systems = excluded
+        await set_permission_projects(session, resource, scope, p.get("project_ids") or [])
         audited.append("permission")
     if "metadata" in changes and changes["metadata"] is not None:
         meta = resource.meta or ResourceMetadata(resource_id=resource.id, workspace_id=resource.workspace_id)

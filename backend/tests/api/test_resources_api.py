@@ -140,7 +140,8 @@ async def test_update_permissions_and_audit(make_account) -> None:  # type: igno
     r = await alice.client.patch(
         f"{API}/resources/{rid}", json={"permission": {"scope": "selected_projects"}}, headers=alice.headers
     )
-    assert r.json()["code"] == "scope_unavailable"
+    assert r.status_code == 422
+    assert r.json()["code"] == "projects_required"
 
     r = await alice.client.patch(
         f"{API}/resources/{rid}",
