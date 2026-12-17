@@ -167,6 +167,16 @@ class Settings(BaseSettings):
     generation_knowledge_items: int = 8
     generation_research_claims: int = 12
 
+    # --- Writing Critic and refinement (Phase 7) ---
+    # Share of text outside the anchored sentences a refinement may change before its edits are rejected.
+    refine_untouched_change_max: float = 0.05
+    # The same limit when a planned issue has no anchor (such as overall length).
+    refine_unanchored_change_max: float = 0.25
+    # Learning proposals need a pattern in at least this many edited drafts, and in this share of recent edits.
+    learning_min_occurrences: int = 3
+    learning_min_share: float = 0.6
+    learning_window: int = 10
+
     # --- fetcher (URL imports) ---
     fetch_user_agent: str = "WritingIntelligenceBot/0.1 (+https://example.invalid/bot)"
     fetch_connect_timeout_seconds: float = 5.0

@@ -150,7 +150,7 @@ async def test_versions_edits_restore_and_export(make_account, gen_env: Generati
     await alice.client.patch(
         f"{API}/resources/{rid}", json={"usage_classifications": ["brand_knowledge"]}, headers=alice.headers
     )
-    started = await generate(alice, topic="Founder posts and inbound demo requests")
+    started = await generate(alice, topic="Founder posts and inbound demo requests", max_refinement_cycles=0)
     await run_jobs(limit=3)
     run = (await alice.client.get(f"{API}/content/runs/{started['run']['id']}")).json()
     draft_id = run["draft_id"]

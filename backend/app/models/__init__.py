@@ -21,6 +21,7 @@ from app.models.dna import (
     WritingDnaVersion,
     WritingExample,
 )
+from app.models.evaluation import EvaluationFinding, LearningEvent, UserFeedback, WritingEvaluation
 from app.models.identity import (
     AuthenticationSession,
     EmailToken,
@@ -87,6 +88,7 @@ __all__ = [
     "DraftKnowledgeReference",
     "DraftVersion",
     "EmailToken",
+    "EvaluationFinding",
     "GeneratedDraft",
     "GenerationRun",
     "GenerationStep",
@@ -95,6 +97,7 @@ __all__ = [
     "KnowledgeItem",
     "KnowledgeItemVersion",
     "KnowledgeSource",
+    "LearningEvent",
     "MasteryGoldenQuery",
     "MasteryPublication",
     "Permission",
@@ -125,12 +128,14 @@ __all__ = [
     "RubricCriterion",
     "UploadedDocument",
     "User",
+    "UserFeedback",
     "UserProfile",
     "UserWritingPreference",
     "Workspace",
     "WorkspaceMember",
     "WritingDnaProfile",
     "WritingDnaVersion",
+    "WritingEvaluation",
     "WritingExample",
     "WritingMode",
     "WritingModeSkill",

@@ -1638,6 +1638,53 @@
         "title": "DraftDetailOut",
         "type": "object"
       },
+      "DraftEvaluationOut": {
+        "properties": {
+          "evaluation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EvaluationOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "rating": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rating"
+          },
+          "thumbs": {
+            "anyOf": [
+              {
+                "enum": [
+                  "up",
+                  "down"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Thumbs"
+          }
+        },
+        "required": [
+          "evaluation",
+          "rating",
+          "thumbs"
+        ],
+        "title": "DraftEvaluationOut",
+        "type": "object"
+      },
       "DraftOut": {
         "properties": {
           "content_type": {
@@ -1788,6 +1835,13 @@
       },
       "DraftSaveOut": {
         "properties": {
+          "learning_proposals": {
+            "items": {
+              "$ref": "#/components/schemas/LearningEventOut"
+            },
+            "title": "Learning Proposals",
+            "type": "array"
+          },
           "unreferenced_markers": {
             "items": {
               "type": "string"
@@ -1986,6 +2040,86 @@
         "title": "EmailRequest",
         "type": "object"
       },
+      "EvaluationOut": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "critic_available": {
+            "title": "Critic Available",
+            "type": "boolean"
+          },
+          "critic_model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Critic Model"
+          },
+          "draft_version_id": {
+            "format": "uuid",
+            "title": "Draft Version Id",
+            "type": "string"
+          },
+          "findings": {
+            "items": {
+              "$ref": "#/components/schemas/FindingOut"
+            },
+            "title": "Findings",
+            "type": "array"
+          },
+          "generation_run_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Generation Run Id"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "result": {
+            "additionalProperties": true,
+            "title": "Result",
+            "type": "object"
+          },
+          "revision_status": {
+            "title": "Revision Status",
+            "type": "string"
+          },
+          "version_number": {
+            "title": "Version Number",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "draft_version_id",
+          "version_number",
+          "generation_run_id",
+          "revision_status",
+          "result",
+          "critic_model",
+          "critic_available",
+          "created_at",
+          "findings"
+        ],
+        "title": "EvaluationOut",
+        "type": "object"
+      },
       "EvidenceOut": {
         "properties": {
           "char_end": {
@@ -2075,6 +2209,146 @@
         "title": "EvidenceOut",
         "type": "object"
       },
+      "FeedbackIn": {
+        "properties": {
+          "comment": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comment"
+          },
+          "finding_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finding Id"
+          },
+          "kind": {
+            "enum": [
+              "rating",
+              "thumbs",
+              "comment",
+              "suggestion_accepted",
+              "suggestion_rejected"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "rating": {
+            "anyOf": [
+              {
+                "maximum": 5.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rating"
+          },
+          "thumbs": {
+            "anyOf": [
+              {
+                "enum": [
+                  "up",
+                  "down"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Thumbs"
+          },
+          "version_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Version Id"
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "title": "FeedbackIn",
+        "type": "object"
+      },
+      "FeedbackOut": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "draft_version_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Draft Version Id"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "target_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Id"
+          },
+          "target_type": {
+            "title": "Target Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "target_type",
+          "target_id",
+          "draft_version_id",
+          "created_at"
+        ],
+        "title": "FeedbackOut",
+        "type": "object"
+      },
       "FileOut": {
         "properties": {
           "mime_type": {
@@ -2108,6 +2382,150 @@
           "page_count"
         ],
         "title": "FileOut",
+        "type": "object"
+      },
+      "FindingOut": {
+        "properties": {
+          "blocking": {
+            "title": "Blocking",
+            "type": "boolean"
+          },
+          "criterion_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Criterion Key"
+          },
+          "data": {
+            "additionalProperties": true,
+            "title": "Data",
+            "type": "object"
+          },
+          "direction": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Direction"
+          },
+          "excerpt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Excerpt"
+          },
+          "explanation": {
+            "title": "Explanation",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "ordinal": {
+            "title": "Ordinal",
+            "type": "integer"
+          },
+          "resolved_in_version_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resolved In Version Id"
+          },
+          "severity": {
+            "title": "Severity",
+            "type": "string"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "span_end": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Span End"
+          },
+          "span_start": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Span Start"
+          },
+          "type": {
+            "title": "Type",
+            "type": "string"
+          },
+          "user_response": {
+            "anyOf": [
+              {
+                "enum": [
+                  "accepted",
+                  "dismissed"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "User Response"
+          },
+          "verdict": {
+            "title": "Verdict",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "ordinal",
+          "source",
+          "type",
+          "criterion_key",
+          "verdict",
+          "severity",
+          "blocking",
+          "span_start",
+          "span_end",
+          "excerpt",
+          "explanation",
+          "direction",
+          "data",
+          "resolved_in_version_id",
+          "user_response"
+        ],
+        "title": "FindingOut",
         "type": "object"
       },
       "GenerateIn": {
@@ -2155,7 +2573,7 @@
             "type": "string"
           },
           "max_refinement_cycles": {
-            "default": 2,
+            "default": 1,
             "maximum": 3.0,
             "minimum": 0.0,
             "title": "Max Refinement Cycles",
@@ -4173,6 +4591,109 @@
           "reasons"
         ],
         "title": "KnowledgeHitOut",
+        "type": "object"
+      },
+      "LearningEventOut": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "decided_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided At"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "event_type": {
+            "title": "Event Type",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "pattern_key": {
+            "title": "Pattern Key",
+            "type": "string"
+          },
+          "payload": {
+            "additionalProperties": true,
+            "title": "Payload",
+            "type": "object"
+          },
+          "resulting_dna_version_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resulting Dna Version Id"
+          },
+          "resulting_preference_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resulting Preference Id"
+          },
+          "source_feedback_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Feedback Id"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "event_type",
+          "pattern_key",
+          "status",
+          "title",
+          "description",
+          "payload",
+          "source_feedback_id",
+          "decided_at",
+          "resulting_preference_id",
+          "resulting_dna_version_id",
+          "created_at"
+        ],
+        "title": "LearningEventOut",
         "type": "object"
       },
       "LoginRequest": {
@@ -7555,6 +8076,36 @@
         "title": "RetrievalTestOut",
         "type": "object"
       },
+      "ReviewIn": {
+        "properties": {
+          "max_refinement_cycles": {
+            "default": 1,
+            "maximum": 3.0,
+            "minimum": 1.0,
+            "title": "Max Refinement Cycles",
+            "type": "integer"
+          },
+          "refine": {
+            "default": false,
+            "title": "Refine",
+            "type": "boolean"
+          },
+          "version_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Version Id"
+          }
+        },
+        "title": "ReviewIn",
+        "type": "object"
+      },
       "ReviewNote": {
         "properties": {
           "note": {
@@ -7571,6 +8122,46 @@
           }
         },
         "title": "ReviewNote",
+        "type": "object"
+      },
+      "ReviewOut": {
+        "properties": {
+          "estimated_cost_usd": {
+            "title": "Estimated Cost Usd",
+            "type": "string"
+          },
+          "job_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Job Id"
+          },
+          "max_cost_usd": {
+            "title": "Max Cost Usd",
+            "type": "string"
+          },
+          "quota_remaining": {
+            "title": "Quota Remaining",
+            "type": "integer"
+          },
+          "run": {
+            "$ref": "#/components/schemas/GenerationRunOut"
+          }
+        },
+        "required": [
+          "run",
+          "job_id",
+          "estimated_cost_usd",
+          "max_cost_usd",
+          "quota_remaining"
+        ],
+        "title": "ReviewOut",
         "type": "object"
       },
       "RubricOut": {
@@ -10983,6 +11574,67 @@
         ]
       }
     },
+    "/api/v1/content/{draft_id}/evaluation": {
+      "get": {
+        "description": "The latest review of a version (the current one by default), with its findings and the user's own\nresponses to them. `evaluation` is null when the version has not been reviewed.",
+        "operationId": "draft_evaluation_api_v1_content__draft_id__evaluation_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "draft_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Draft Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "version_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Version Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DraftEvaluationOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Draft Evaluation",
+        "tags": [
+          "content"
+        ]
+      }
+    },
     "/api/v1/content/{draft_id}/export": {
       "get": {
         "description": "`linkedin_text`: ready to paste, citation markers removed. `markdown`: markers kept, sources listed.",
@@ -11036,6 +11688,60 @@
           }
         },
         "summary": "Export Draft",
+        "tags": [
+          "content"
+        ]
+      }
+    },
+    "/api/v1/content/{draft_id}/feedback": {
+      "post": {
+        "description": "Rate a version, give it a thumbs up or down, comment on it, or accept or dismiss one review finding.\nFeedback is stored for the review history; it never changes the Writing DNA by itself.",
+        "operationId": "draft_feedback_api_v1_content__draft_id__feedback_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "draft_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Draft Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FeedbackIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeedbackOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Draft Feedback",
         "tags": [
           "content"
         ]
@@ -11099,6 +11805,60 @@
           }
         },
         "summary": "Draft Provenance",
+        "tags": [
+          "content"
+        ]
+      }
+    },
+    "/api/v1/content/{draft_id}/review": {
+      "post": {
+        "description": "Review a version again (`refine: false`), or review it and improve what fails (`refine: true`). Runs in the\nbackground like generation; an improvement is saved as a new `ai_refine` version and never overwrites one.",
+        "operationId": "review_draft_api_v1_content__draft_id__review_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "draft_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Draft Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Review Draft",
         "tags": [
           "content"
         ]
@@ -12452,6 +13212,151 @@
         "summary": "Job Events",
         "tags": [
           "jobs"
+        ]
+      }
+    },
+    "/api/v1/learning": {
+      "get": {
+        "operationId": "list_learning_api_v1_learning_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "proposed",
+                    "approved",
+                    "rejected",
+                    "applied"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/LearningEventOut"
+                  },
+                  "title": "Response List Learning Api V1 Learning Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Learning",
+        "tags": [
+          "learning"
+        ]
+      }
+    },
+    "/api/v1/learning/{event_id}/approve": {
+      "post": {
+        "operationId": "approve_learning_api_v1_learning__event_id__approve_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "event_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Event Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LearningEventOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Approve Learning",
+        "tags": [
+          "learning"
+        ]
+      }
+    },
+    "/api/v1/learning/{event_id}/reject": {
+      "post": {
+        "operationId": "reject_learning_api_v1_learning__event_id__reject_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "event_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Event Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LearningEventOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Reject Learning",
+        "tags": [
+          "learning"
         ]
       }
     },

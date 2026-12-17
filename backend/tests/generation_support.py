@@ -41,6 +41,13 @@ class GenerationWriter:
     suggested_mode: str = "analytical"
     streamed: list[str] = field(default_factory=list)
     reset_mid_stream: bool = False
+    # Critic: "auto" fails the first criterion while the stock reveal is in the draft, "pass" passes everything,
+    # "fail_blocking" fails every criterion.
+    critic_mode: str = "auto"
+    # Refiner: "good" makes targeted edits; "sprawl_once" first rewrites an untouched sentence (rejected by the
+    # diff guard), then edits properly; "sprawl" always rewrites untouched text; "worse" adds a cliche.
+    refine_mode: str = "good"
+    refine_calls: int = 0
 
     async def generate(self, request: GenerationRequest) -> GenerationResult:
         task = request.config.task
@@ -113,6 +120,10 @@ class GenerationWriter:
                     piece = text[i : i + 25]
                     self.streamed.append(piece)
                     await request.stream.text(piece)
+        elif task == "critique":
+            text = self._critique(request, prompt)
+        elif task == "refine":
+            text = self._refine(prompt)
         else:  # pragma: no cover
             text = "{}"
         return GenerationResult(
@@ -122,6 +133,96 @@ class GenerationWriter:
             latency_ms=7,
             stop_reason="end_turn",
         )
+
+
+def _draft_of(prompt: str) -> str:
+    m = re.search(r"<draft>\n(.*)\n</draft>", prompt, re.S)
+    return m.group(1) if m else ""
+
+
+def _critique_text(self: GenerationWriter, request: GenerationRequest, prompt: str) -> str:
+    schema = request.json_schema or {}
+    keys = schema["properties"]["criteria"]["items"]["properties"]["criterion"]["enum"]
+    draft = _draft_of(prompt)
+    weak = "Here's the thing" in draft
+    criteria = []
+    for n, key in enumerate(keys):
+        if self.critic_mode == "fail_blocking":
+            verdict = "fail"
+        elif self.critic_mode == "auto" and n == 0 and weak:
+            verdict = "needs_work"
+        else:
+            verdict = "pass"
+        quotes = (
+            ["Here's the thing: people trust people", "a sentence that is not in the draft"]
+            if verdict != "pass"
+            else []
+        )
+        criteria.append(
+            {
+                "criterion": key,
+                "verdict": verdict,
+                "quotes": quotes,
+                "explanation": "The reveal is a stock phrase that delays the point." if quotes else "Holds up.",
+                "direction": "State the point directly." if quotes else "",
+            }
+        )
+    status = "ready" if all(c["verdict"] == "pass" for c in criteria) else "revise_recommended"
+    return json.dumps(
+        {
+            "overall_assessment": "A clear argument with a weak middle.",
+            "strengths": ["Specific opening"],
+            "weaknesses": ["Stock reveal"] if status != "ready" else [],
+            "revision_status": status,
+            "criteria": criteria,
+        }
+    )
+
+
+GOOD_EDITS = [
+    (
+        "Here's the thing: people trust people, and a founder carries the context a page never will.",
+        "People trust people, and a founder carries the context a page never will.",
+    ),
+    ("Plain and simple. Move", "Move"),
+    ("A study proves founders always win.", "In my experience, founders earn trust faster than pages do."),
+]
+
+
+def _refine_text(self: GenerationWriter, prompt: str) -> str:
+    self.refine_calls += 1
+    draft = _draft_of(prompt)
+    strict = "changed too much text" in prompt
+    edits = []
+    if self.refine_mode == "sprawl" or (self.refine_mode == "sprawl_once" and not strict):
+        edits.append(
+            {
+                "find": "Most B2B brands post from the wrong account.",
+                "replace": "Most B2B brands, in my long and varied experience across many markets and many "
+                "different teams, post from the wrong account entirely and keep doing it every quarter.",
+                "issues": ["I1"],
+                "rationale": "Rewrote the opening.",
+            }
+        )
+    else:
+        for find, replace in GOOD_EDITS:
+            if find in draft:
+                edits.append({"find": find, "replace": replace, "issues": ["I1"], "rationale": "Targeted fix."})
+        if self.refine_mode == "worse":
+            edits = [
+                {
+                    "find": "Here's the thing: people trust people",
+                    "replace": "Here's the thing: it's a game-changer, people trust people",
+                    "issues": ["I1"],
+                    "rationale": "Emphasis.",
+                }
+            ]
+    edits.append({"find": "text that does not exist", "replace": "x", "issues": ["I2"], "rationale": "Bogus."})
+    return json.dumps({"edits": edits})
+
+
+GenerationWriter._critique = _critique_text  # type: ignore[attr-defined]
+GenerationWriter._refine = _refine_text  # type: ignore[attr-defined]
 
 
 @dataclass

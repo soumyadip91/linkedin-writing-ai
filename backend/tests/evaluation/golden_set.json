@@ -1,0 +1,150 @@
+{
+  "description": "Critic validation set for the code layers (detectors, claim check, voice check). Every text is original and written for this test. 'expect' lists the finding types that must be raised; clean cases must raise nothing that counts against the draft.",
+  "voice_profile": [
+    {
+      "key": "stylometry.sentence_length_mean",
+      "source": "stylometry",
+      "classification": "consistent",
+      "statement": "Average sentence length",
+      "metrics": {
+        "metric": "sentence_length_mean",
+        "mean": 11.0,
+        "std": 2.5
+      }
+    },
+    {
+      "key": "stylometry.exclamation_rate",
+      "source": "stylometry",
+      "classification": "consistent",
+      "statement": "Exclamation marks",
+      "metrics": {
+        "metric": "exclamation_rate",
+        "mean": 0.0,
+        "std": 0.0
+      }
+    },
+    {
+      "key": "stylometry.first_person_singular_rate",
+      "source": "stylometry",
+      "classification": "consistent",
+      "statement": "First person",
+      "metrics": {
+        "metric": "first_person_singular_rate",
+        "mean": 9.0,
+        "std": 3.5
+      }
+    }
+  ],
+  "sources": {
+    "C1": "A buyer survey: 64% of B2B buyers read vendor content before the first sales call.",
+    "C2": "Teams that published weekly saw a 2x increase in inbound demo requests within one quarter."
+  },
+  "banned": [
+    "move the needle"
+  ],
+  "defects": [
+    {
+      "id": "fabricated_statistic",
+      "text": "Founder posts get 73% more engagement than company pages. I have seen it in every team I advise.",
+      "expect": [
+        "unsupported_claim"
+      ]
+    },
+    {
+      "id": "fabricated_amount",
+      "text": "We saved $2.4 million by cutting our agency retainer. I would make the same call again.",
+      "expect": [
+        "unsupported_claim"
+      ]
+    },
+    {
+      "id": "fabricated_quote",
+      "text": "As one analyst put it, \"founder content is the new cold email\". I think that is half right.",
+      "expect": [
+        "unsupported_claim"
+      ]
+    },
+    {
+      "id": "miscited_number",
+      "text": "81% of B2B buyers read vendor content before the first call [C1]. I see the same in my own pipeline.",
+      "expect": [
+        "citation_mismatch"
+      ]
+    },
+    {
+      "id": "invented_marker",
+      "text": "Most buyers have decided before they speak to sales [C7]. I plan my week around that.",
+      "expect": [
+        "unknown_citation"
+      ]
+    },
+    {
+      "id": "cliche_reveal",
+      "text": "Here's the thing: buyers want proof, not promises. I learned that the slow way in my first sales job.",
+      "expect": [
+        "ai_cliche"
+      ]
+    },
+    {
+      "id": "not_just_pattern",
+      "text": "It's not just a content plan, it's a hiring plan. I treat every post as a job advert for my team.",
+      "expect": [
+        "ai_pattern"
+      ]
+    },
+    {
+      "id": "banned_phrase",
+      "text": "Small weekly posts move the needle more than one big launch. I would bet my budget on that.",
+      "expect": [
+        "banned_phrase"
+      ]
+    },
+    {
+      "id": "hashtag_spam",
+      "text": "I wrote down what I learned from our launch this week. #b2b #marketing #sales #growth #founders #linkedin #content",
+      "expect": [
+        "hashtag_density"
+      ]
+    },
+    {
+      "id": "voice_drift",
+      "text": "Stop. Think. Post. Repeat! Then measure! Then wait! Then post again! Nothing else matters! Go!",
+      "expect": [
+        "voice_deviation"
+      ]
+    },
+    {
+      "id": "repeated_phrase",
+      "text": "I believe founder content earns trust with buyers who are tired of brand slogans. When a buyer asks me why, I say founder content earns trust because it carries a name and a face.",
+      "expect": [
+        "repetition"
+      ]
+    }
+  ],
+  "clean": [
+    {
+      "id": "opinion_with_experience",
+      "text": "I stopped sending decks before first calls last spring. Instead I send one page that names the buyer's problem in their own words. My meetings got shorter and my questions got sharper. I would rather lose a deal early than win a meeting nobody needed."
+    },
+    {
+      "id": "cited_statistic",
+      "text": "Most buyers do their homework before they talk to anyone. In one survey, 64% of B2B buyers read vendor content before the first sales call [C1]. I now write every post as if it were that homework."
+    },
+    {
+      "id": "cited_multiplier",
+      "text": "Weekly publishing compounds. One study found a 2x increase in inbound demo requests within a quarter for teams that posted weekly [C2]. I have not measured my own numbers that carefully, but my calendar agrees."
+    },
+    {
+      "id": "story",
+      "text": "My first manager asked me one question after every sales call. What did the buyer say that surprised you? I hated it then. I ask my own team the same thing now, and I listen harder to the answers than I did back then."
+    },
+    {
+      "id": "list_post",
+      "text": "Three habits I kept from my first year in sales:\n\n1. I write the buyer's problem down in their own words before every call.\n2. I send my notes and the next step within an hour of hanging up.\n3. I ask what would make them say no before I ask for anything else.\n\nNone of them are clever. I keep them because they work for me."
+    },
+    {
+      "id": "question_close",
+      "text": "I used to think a strong opinion had to be loud. I now think it has to be specific. The posts I am proudest of named one customer problem and one change I made. What is the smallest change you made this year that you would defend in public?"
+    }
+  ]
+}

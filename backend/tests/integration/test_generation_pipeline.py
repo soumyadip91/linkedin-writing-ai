@@ -163,6 +163,17 @@ async def test_draft_uses_all_four_systems_without_mixing_and_provenance_is_exac
     partial = await get_redis().get(partial_key(run["id"]))
     assert (partial.decode() if isinstance(partial, bytes) else partial) == "".join(gen_env.writer.streamed)
 
+    # Revoking drafting permission hides the passage from provenance as well; the reference itself stays.
+    r = await alice.client.patch(
+        f"{API}/resources/{resource_id}",
+        json={"permission": {"allowed_systems": ["critic_evidence"], "excluded_systems": ["generation_context"]}},
+        headers=alice.headers,
+    )
+    assert r.status_code == 200, r.text
+    prov = (await alice.client.get(f"{API}/content/{draft['id']}/provenance")).json()
+    assert [r["marker"] for r in prov["resources"]] == ["R1"]
+    assert prov["resources"][0]["excerpt"] is None and prov["resources"][0]["available"] is False
+
 
 async def test_failed_draft_step_resumes_without_repeating_completed_steps(  # type: ignore[no-untyped-def]
     make_account, gen_env: GenerationEnv

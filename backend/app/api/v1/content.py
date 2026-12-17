@@ -28,10 +28,12 @@ from app.core.rate_limit import Limit, hit
 from app.core.redis import get_redis
 from app.domain.accounts.service import CurrentUser
 from app.domain.audit.service import record
+from app.domain.evaluation import service as evaluation_service
 from app.domain.generation import citations, context, intent, prompts
 from app.domain.generation import service as gen
 from app.domain.generation.pipeline import partial_key
 from app.domain.jobs.service import dispatch
+from app.domain.learning import service as learning_service
 from app.domain.research.search import search_configured
 from app.domain.resources.classify import ai_available
 from app.models.content import (
@@ -44,6 +46,7 @@ from app.models.content import (
     ResourcePermissionProject,
 )
 from app.models.dna import CONTENT_TYPES
+from app.models.evaluation import EvaluationFinding, LearningEvent, UserFeedback, WritingEvaluation
 from app.models.mastery import WritingMode
 from app.models.research import ResearchSession
 
@@ -146,8 +149,8 @@ class GenerateIn(BaseModel):
     resource_ids: list[uuid.UUID] = Field(default_factory=list, max_length=20)
     collection_id: uuid.UUID | None = None
     angles_first: bool = False
-    # Accepted now and used once critique and refinement ship (Phase 7).
-    max_refinement_cycles: int = Field(2, ge=0, le=3)
+    # Critique always runs; refinement cycles run while they improve the draft (docs/INTELLIGENCE.md §9.4).
+    max_refinement_cycles: int = Field(1, ge=0, le=3)
 
 
 class GenerationStepOut(BaseModel):
@@ -261,12 +264,117 @@ class DraftSaveIn(BaseModel):
     note: str | None = Field(None, max_length=300)
 
 
+class LearningEventOut(BaseModel):
+    id: uuid.UUID
+    event_type: str
+    pattern_key: str
+    status: str
+    title: str
+    description: str
+    payload: dict[str, Any]
+    source_feedback_id: uuid.UUID | None
+    decided_at: datetime | None
+    resulting_preference_id: uuid.UUID | None
+    resulting_dna_version_id: uuid.UUID | None
+    created_at: datetime
+
+
 class DraftSaveOut(BaseModel):
     version: DraftVersionDetailOut
     unreferenced_markers: list[str]
+    # Patterns in the user's edits that are now proposed as preferences; nothing changes until they approve one.
+    learning_proposals: list[LearningEventOut] = Field(default_factory=list)
+
+
+class FindingOut(BaseModel):
+    id: uuid.UUID
+    ordinal: int
+    source: str
+    type: str
+    criterion_key: str | None
+    verdict: str
+    severity: str
+    blocking: bool
+    span_start: int | None
+    span_end: int | None
+    excerpt: str | None
+    explanation: str
+    direction: str | None
+    data: dict[str, Any]
+    resolved_in_version_id: uuid.UUID | None
+    # The user's own response to this finding, when they gave one.
+    user_response: Literal["accepted", "dismissed"] | None
+
+
+class EvaluationOut(BaseModel):
+    id: uuid.UUID
+    draft_version_id: uuid.UUID
+    version_number: int
+    generation_run_id: uuid.UUID | None
+    revision_status: str
+    result: dict[str, Any]
+    critic_model: str | None
+    critic_available: bool
+    created_at: datetime
+    findings: list[FindingOut]
+
+
+class DraftEvaluationOut(BaseModel):
+    evaluation: EvaluationOut | None
+    rating: int | None
+    thumbs: Literal["up", "down"] | None
+
+
+class ReviewIn(BaseModel):
+    version_id: uuid.UUID | None = None
+    refine: bool = False
+    max_refinement_cycles: int = Field(1, ge=1, le=3)
+
+
+class ReviewOut(BaseModel):
+    run: GenerationRunOut
+    job_id: uuid.UUID | None
+    estimated_cost_usd: Decimal
+    max_cost_usd: Decimal
+    quota_remaining: int
+
+
+class FeedbackIn(BaseModel):
+    kind: Literal["rating", "thumbs", "comment", "suggestion_accepted", "suggestion_rejected"]
+    version_id: uuid.UUID | None = None
+    rating: int | None = Field(None, ge=1, le=5)
+    thumbs: Literal["up", "down"] | None = None
+    comment: str | None = Field(None, max_length=2000)
+    finding_id: uuid.UUID | None = None
+
+
+class FeedbackOut(BaseModel):
+    id: uuid.UUID
+    kind: str
+    target_type: str
+    target_id: uuid.UUID | None
+    draft_version_id: uuid.UUID | None
+    created_at: datetime
 
 
 # --------------------------------------------------------------------------------------------- helpers
+
+
+def learning_event_out(e: LearningEvent) -> LearningEventOut:
+    return LearningEventOut(
+        id=e.id,
+        event_type=e.event_type,
+        pattern_key=e.pattern_key,
+        status=e.status,
+        title=e.title,
+        description=e.description,
+        payload=e.payload,
+        source_feedback_id=e.source_feedback_id,
+        decided_at=e.decided_at,
+        resulting_preference_id=e.resulting_preference_id,
+        resulting_dna_version_id=e.resulting_dna_version_id,
+        created_at=e.created_at,
+    )
 
 
 def _missing() -> list[str]:
@@ -620,7 +728,7 @@ async def generate(
     payload["topic"] = body.topic.strip()
     payload["research"]["questions"] = [q.strip() for q in body.research.questions if q.strip()]
     run, jobs, remaining = await gen.start_run(db, user.workspace_id, user.user_id, payload)
-    typical, worst = gen.estimate_cost(body.content_type)
+    typical, worst = gen.estimate_cost(body.content_type, body.max_refinement_cycles)
     await record(
         db,
         "content.generation_started",
@@ -871,6 +979,9 @@ async def save_version(
         db, draft, text=text, origin="user_edit", user_id=user.user_id, parent=base, note=body.note
     )
     unreferenced = await gen.carry_references(db, base, version)
+    proposals = await learning_service.record_edit(
+        db, workspace_id=user.workspace_id, user_id=user.user_id, draft=draft, base=base, edited=version
+    )
     await record(
         db,
         "content.version_saved",
@@ -879,10 +990,14 @@ async def save_version(
         client=client_info(request),
         target_type="generated_draft",
         target_id=str(draft.id),
-        metadata={"version": version.version_number},
+        metadata={"version": version.version_number, "learning_proposals": len(proposals)},
     )
     await db.refresh(version)
-    return DraftSaveOut(version=await _version_detail(db, version), unreferenced_markers=unreferenced)
+    return DraftSaveOut(
+        version=await _version_detail(db, version),
+        unreferenced_markers=unreferenced,
+        learning_proposals=[learning_event_out(e) for e in proposals],
+    )
 
 
 @router.post("/{draft_id}/versions/{version_id}/restore", response_model=DraftVersionDetailOut)
@@ -920,6 +1035,210 @@ async def restore_version(
     )
     await db.refresh(version)
     return await _version_detail(db, version)
+
+
+# ------------------------------------------------------------------------------------ review and feedback
+
+
+@router.get("/{draft_id}/evaluation", response_model=DraftEvaluationOut)
+async def draft_evaluation(
+    draft_id: uuid.UUID,
+    db: WorkspaceDb,
+    user: CurrentUser = Depends(current_user),
+    version_id: uuid.UUID | None = None,
+) -> DraftEvaluationOut:
+    """The latest review of a version (the current one by default), with its findings and the user's own
+    responses to them. `evaluation` is null when the version has not been reviewed."""
+    draft = await gen.get_draft(db, draft_id)
+    vid = version_id or draft.current_version_id
+    if vid is None:
+        return DraftEvaluationOut(evaluation=None, rating=None, thumbs=None)
+    version = await gen.get_version(db, draft, vid)
+    feedback = list(
+        await db.scalars(
+            select(UserFeedback)
+            .where(UserFeedback.draft_version_id == version.id)
+            .order_by(UserFeedback.created_at.desc())
+        )
+    )
+    rating = next((int(f.value["rating"]) for f in feedback if f.kind == "rating"), None)
+    thumbs = next((f.value["thumbs"] for f in feedback if f.kind == "thumbs"), None)
+    responses: dict[uuid.UUID, Literal["accepted", "dismissed"]] = {}
+    for f in feedback:  # newest first: the latest response to a finding wins
+        if f.kind in ("suggestion_accepted", "suggestion_rejected") and f.target_id and f.target_id not in responses:
+            responses[f.target_id] = "accepted" if f.kind == "suggestion_accepted" else "dismissed"
+    evaluation = await evaluation_service.latest_evaluation(db, version.id)
+    if evaluation is None:
+        return DraftEvaluationOut(evaluation=None, rating=rating, thumbs=thumbs)
+    rows = await evaluation_service.evaluation_findings(db, evaluation.id)
+    return DraftEvaluationOut(
+        evaluation=EvaluationOut(
+            id=evaluation.id,
+            draft_version_id=version.id,
+            version_number=version.version_number,
+            generation_run_id=evaluation.generation_run_id,
+            revision_status=evaluation.revision_status,
+            result=evaluation.result,
+            critic_model=evaluation.critic_model,
+            critic_available=evaluation.critic_available,
+            created_at=evaluation.created_at,
+            findings=[
+                FindingOut(
+                    id=r.id,
+                    ordinal=r.ordinal,
+                    source=r.source,
+                    type=r.type,
+                    criterion_key=r.criterion_key,
+                    verdict=r.verdict,
+                    severity=r.severity,
+                    blocking=r.blocking,
+                    span_start=r.span_start,
+                    span_end=r.span_end,
+                    excerpt=r.excerpt,
+                    explanation=r.explanation,
+                    direction=r.direction,
+                    data=r.data,
+                    resolved_in_version_id=r.resolved_in_version_id,
+                    user_response=responses.get(r.id),
+                )
+                for r in rows
+            ],
+        ),
+        rating=rating,
+        thumbs=thumbs,
+    )
+
+
+@router.post("/{draft_id}/review", response_model=ReviewOut, status_code=status.HTTP_202_ACCEPTED)
+async def review_draft(
+    draft_id: uuid.UUID,
+    body: ReviewIn,
+    request: Request,
+    background: BackgroundTasks,
+    db: WorkspaceDb,
+    user: CurrentUser = Depends(require_verified_email),
+) -> ReviewOut:
+    """Review a version again (`refine: false`), or review it and improve what fails (`refine: true`). Runs in the
+    background like generation; an improvement is saved as a new `ai_refine` version and never overwrites one."""
+    _require_available()
+    await hit(GENERATE_PER_USER, str(user.user_id))
+    draft = await gen.get_draft(db, draft_id)
+    vid = body.version_id or draft.current_version_id
+    if vid is None:
+        raise ValidationFailed("This draft has no versions yet.", code="no_versions")
+    version = await gen.get_version(db, draft, vid)
+    if body.refine and version.id != draft.current_version_id:
+        raise ValidationFailed(
+            "Only the current version can be improved. Restore this version first.", code="not_current_version"
+        )
+    run, job, remaining = await gen.start_review(
+        db,
+        user.workspace_id,
+        user.user_id,
+        draft,
+        version,
+        refine=body.refine,
+        max_refinement_cycles=body.max_refinement_cycles,
+    )
+    typical, worst = gen.estimate_review_cost(draft.content_type, refine=body.refine, cycles=body.max_refinement_cycles)
+    await record(
+        db,
+        "content.review_started",
+        actor_user_id=user.user_id,
+        workspace_id=user.workspace_id,
+        client=client_info(request),
+        target_type="generated_draft",
+        target_id=str(draft.id),
+        metadata={"run_id": str(run.id), "kind": run.kind, "version": version.version_number},
+    )
+    background.add_task(_dispatch_after_commit, [job])
+    await db.refresh(run)
+    return ReviewOut(
+        run=GenerationRunOut(**await _run_out(db, run)),
+        job_id=run.background_job_id,
+        estimated_cost_usd=typical,
+        max_cost_usd=worst,
+        quota_remaining=max(0, remaining),
+    )
+
+
+@router.post("/{draft_id}/feedback", response_model=FeedbackOut, status_code=status.HTTP_201_CREATED)
+async def draft_feedback(
+    draft_id: uuid.UUID,
+    body: FeedbackIn,
+    request: Request,
+    db: WorkspaceDb,
+    user: CurrentUser = Depends(require_verified_email),
+) -> FeedbackOut:
+    """Rate a version, give it a thumbs up or down, comment on it, or accept or dismiss one review finding.
+    Feedback is stored for the review history; it never changes the Writing DNA by itself."""
+    await hit(EDIT_PER_USER, str(user.user_id))
+    draft = await gen.get_draft(db, draft_id)
+    vid = body.version_id or draft.current_version_id
+    if vid is None:
+        raise ValidationFailed("This draft has no versions yet.", code="no_versions")
+    version = await gen.get_version(db, draft, vid)
+    target_type, target_id = "draft_version", version.id
+    value: dict[str, Any]
+    if body.kind == "rating":
+        if body.rating is None:
+            raise ValidationFailed("Give a rating from 1 to 5.", code="rating_required")
+        value = {"rating": body.rating}
+    elif body.kind == "thumbs":
+        if body.thumbs is None:
+            raise ValidationFailed("Choose thumbs up or down.", code="thumbs_required")
+        value = {"thumbs": body.thumbs}
+    elif body.kind == "comment":
+        comment = (body.comment or "").strip()
+        if not comment:
+            raise ValidationFailed("The comment is empty.", code="comment_required")
+        value = {"comment": comment}
+    else:
+        if body.finding_id is None:
+            raise ValidationFailed("Say which finding this is about.", code="finding_required")
+        finding = await db.scalar(
+            select(EvaluationFinding)
+            .join(
+                WritingEvaluation,
+                WritingEvaluation.id == EvaluationFinding.evaluation_id,
+            )
+            .join(DraftVersion, DraftVersion.id == WritingEvaluation.draft_version_id)
+            .where(EvaluationFinding.id == body.finding_id, DraftVersion.draft_id == draft.id)
+        )
+        if finding is None:
+            raise ValidationFailed("That finding does not belong to this draft.", code="finding_not_found")
+        target_type, target_id = "finding", finding.id
+        value = {"type": finding.type, "source": finding.source, "criterion_key": finding.criterion_key}
+    row = await learning_service.record_feedback(
+        db,
+        workspace_id=user.workspace_id,
+        user_id=user.user_id,
+        draft=draft,
+        version_id=version.id,
+        kind=body.kind,
+        target_type=target_type,
+        target_id=target_id,
+        value=value,
+    )
+    await record(
+        db,
+        "content.feedback_recorded",
+        actor_user_id=user.user_id,
+        workspace_id=user.workspace_id,
+        client=client_info(request),
+        target_type="generated_draft",
+        target_id=str(draft.id),
+        metadata={"kind": body.kind, "version": version.version_number},
+    )
+    await db.refresh(row)
+    return FeedbackOut(
+        id=row.id,
+        kind=row.kind,
+        target_type=row.target_type,
+        target_id=row.target_id,
+        draft_version_id=row.draft_version_id,
+        created_at=row.created_at,
+    )
 
 
 @router.get("/{draft_id}/provenance")

@@ -487,8 +487,12 @@ async def set_override(
 async def replace_preferences(
     session: AsyncSession, workspace_id: uuid.UUID, items: list[tuple[str, str]]
 ) -> list[Preference]:
-    """Replace the explicit preferences with `items` (kind, value). Learned-and-approved ones are kept."""
-    rows = list(await session.scalars(select(UserWritingPreference).where(UserWritingPreference.source == "explicit")))
+    """Make the user's rules exactly `items` (kind, value): the full list they see and edit.
+
+    A rule that matches one learned from their edits (`learned_approved`) keeps that source, so approving a
+    proposal and then saving the rules never duplicates it; a learned rule left out of the list is removed, like
+    any other rule the user deletes. Its learning proposal stays decided, so it is not proposed again."""
+    rows = list(await session.scalars(select(UserWritingPreference)))
     wanted = {(kind, " ".join(value.split())) for kind, value in items if value.strip()}
     have = {(r.kind, r.value): r for r in rows}
     for pair, row in have.items():
