@@ -66,12 +66,15 @@ class PermissionIn(BaseModel):
     scope: Literal["all_projects", "selected_projects", "collection_only"] = "all_projects"
     allowed_systems: list[System] = Field(default_factory=list)
     excluded_systems: list[System] = Field(default_factory=list)
+    # Required when scope is `selected_projects`: the writing projects this resource may be used in.
+    project_ids: list[uuid.UUID] = Field(default_factory=list, max_length=50)
 
 
 class PermissionOut(BaseModel):
     scope: str
     allowed_systems: list[str]
     excluded_systems: list[str]
+    project_ids: list[uuid.UUID] = Field(default_factory=list)
 
 
 class MetadataIn(BaseModel):
@@ -374,6 +377,7 @@ async def _detail(db: WorkspaceDb, r: Resource) -> ResourceDetail:
             scope=r.permission.scope,
             allowed_systems=list(r.permission.allowed_systems),
             excluded_systems=list(r.permission.excluded_systems),
+            project_ids=await service.permission_project_ids(db, r.id),
         )
         if r.permission
         else None,

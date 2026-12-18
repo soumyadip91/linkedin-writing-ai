@@ -9,9 +9,10 @@ import { useLogout, type Me } from "@/lib/auth";
 import { canManage } from "@/lib/mastery";
 import { cn } from "@/lib/utils";
 
-// Only sections that exist are listed. Later phases add Research and Drafts.
+// Only sections that exist are listed.
 const NAV = [
   { href: "/dashboard", label: "Dashboard" },
+  { href: "/studio", label: "Studio" },
   { href: "/dna", label: "Writing DNA" },
   { href: "/resources", label: "Resources" },
   { href: "/research", label: "Research" },

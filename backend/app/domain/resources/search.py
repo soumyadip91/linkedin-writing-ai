@@ -25,6 +25,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.ai.metering import CallScope, embed_metered
 from app.ai.registry import embedding_provider, embeddings_configured
 from app.ai.types import AIError
+from app.models.content import ResourcePermissionProject
 from app.models.resources import (
     INTELLIGENCE_SYSTEMS,
     Resource,
@@ -283,7 +284,11 @@ async def search(
 
 
 def permission_predicates(
-    system: str, *, explicit_resource_ids: Sequence[uuid.UUID] = (), collection_id: uuid.UUID | None = None
+    system: str,
+    *,
+    explicit_resource_ids: Sequence[uuid.UUID] = (),
+    collection_id: uuid.UUID | None = None,
+    project_id: uuid.UUID | None = None,
 ) -> list[Any]:
     """Which resources an intelligence system may read.
 
@@ -292,7 +297,7 @@ def permission_predicates(
     - Otherwise the system must be in `allowed_systems`, or the user selected the resource explicitly
       (the only way `general_reference` resources are used).
     - Scope: `all_projects` applies everywhere; `collection_only` only when retrieving within one of the
-      resource's collections; `selected_projects` is reserved until projects exist (Phase 6) and matches nothing.
+      resource's collections; `selected_projects` only when retrieving for one of the projects the user chose.
     """
     if system not in INTELLIGENCE_SYSTEMS:
         raise ValueError(f"Unknown intelligence system {system!r}")
@@ -302,6 +307,13 @@ def permission_predicates(
             select(ResourceCollectionItem.resource_id).where(ResourceCollectionItem.collection_id == collection_id)
         )
         if collection_id is not None
+        else false()
+    )
+    in_project = (
+        Resource.id.in_(
+            select(ResourcePermissionProject.resource_id).where(ResourcePermissionProject.project_id == project_id)
+        )
+        if project_id is not None
         else false()
     )
     explicit = Resource.id.in_(list(explicit_resource_ids)) if explicit_resource_ids else false()
@@ -314,7 +326,12 @@ def permission_predicates(
             select(perm.resource_id).where(
                 not_(perm.excluded_systems.contains([system])),
                 or_(perm.allowed_systems.contains([system]), explicit),
-                or_(perm.scope == "all_projects", and_(perm.scope == "collection_only", in_collection), explicit),
+                or_(
+                    perm.scope == "all_projects",
+                    and_(perm.scope == "collection_only", in_collection),
+                    and_(perm.scope == "selected_projects", in_project),
+                    explicit,
+                ),
             )
         ),
     ]
@@ -328,11 +345,14 @@ async def retrieve_for_system(
     *,
     explicit_resource_ids: Sequence[uuid.UUID] = (),
     collection_id: uuid.UUID | None = None,
+    project_id: uuid.UUID | None = None,
     limit: int = 12,
     per_resource: int = 3,
 ) -> SearchResult:
     """The only entry point later phases use to put resource passages into a prompt."""
-    preds = permission_predicates(system, explicit_resource_ids=explicit_resource_ids, collection_id=collection_id)
+    preds = permission_predicates(
+        system, explicit_resource_ids=explicit_resource_ids, collection_id=collection_id, project_id=project_id
+    )
     return await search(
         session, scope, query, mode="hybrid", extra_predicates=preds, limit=limit, per_resource=per_resource
     )

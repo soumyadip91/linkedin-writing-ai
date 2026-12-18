@@ -16,10 +16,21 @@ from app.ai.types import (
     AIUnavailable,
     GenerationRequest,
     GenerationResult,
+    StreamSink,
     Usage,
 )
 
 SERVER_FALLBACK_BETA = "server-side-fallback-2026-07-01"
+
+
+def final_text(content: list[Any]) -> str:
+    """The answer's text. After a server-side fallback the content holds the refused model's partial text, then a
+    `fallback` block, then the fallback model's answer: only the text after the last `fallback` block counts."""
+    start = 0
+    for i, block in enumerate(content):
+        if getattr(block, "type", None) == "fallback":
+            start = i + 1
+    return "".join(block.text for block in content[start:] if getattr(block, "type", None) == "text")
 
 
 class AnthropicProvider:
@@ -52,7 +63,9 @@ class AnthropicProvider:
         started = time.perf_counter()
         client = self._client.with_options(timeout=cfg.timeout_s)
         try:
-            if cfg.server_fallback:
+            if request.stream is not None:
+                response = await self._stream(client, params, cfg.server_fallback, request.stream)
+            elif cfg.server_fallback:
                 # Policy refusals on the primary model are re-run on a fallback model inside the same call.
                 response = await client.beta.messages.create(
                     **params, betas=[SERVER_FALLBACK_BETA], fallbacks="default"
@@ -79,7 +92,7 @@ class AnthropicProvider:
         if response.stop_reason == "max_tokens":
             raise AITruncated("The response was cut off before completion.", provider_request_id=request_id)
 
-        text = "".join(block.text for block in response.content if getattr(block, "type", None) == "text")
+        text = final_text(response.content)
         u = response.usage
         usage = Usage(
             input_tokens=u.input_tokens or 0,
@@ -97,3 +110,17 @@ class AnthropicProvider:
             provider_request_id=request_id,
             served_by_fallback=served_by_fallback,
         )
+
+    @staticmethod
+    async def _stream(client: Any, params: dict[str, Any], server_fallback: bool, sink: StreamSink) -> Any:
+        if server_fallback:
+            manager = client.beta.messages.stream(**params, betas=[SERVER_FALLBACK_BETA], fallbacks="default")
+        else:
+            manager = client.messages.stream(**params)
+        async with manager as stream:
+            async for event in stream:
+                if event.type == "content_block_start" and getattr(event.content_block, "type", None) == "fallback":
+                    await sink.reset()
+                elif event.type == "content_block_delta" and getattr(event.delta, "type", None) == "text_delta":
+                    await sink.text(event.delta.text)
+            return await stream.get_final_message()

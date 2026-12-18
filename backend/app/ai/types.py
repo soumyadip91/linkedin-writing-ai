@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Any, Literal
+from typing import Any, Literal, Protocol
 
 Role = Literal["user", "assistant"]
 Effort = Literal["low", "medium", "high", "xhigh", "max"]
@@ -26,6 +26,15 @@ class TaskConfig:
     server_fallback: bool = False
 
 
+class StreamSink(Protocol):
+    """Receives text as it is generated. `reset` discards everything sent so far: the provider moved to a
+    fallback model mid-stream and the primary model's partial text is not part of the answer."""
+
+    async def text(self, delta: str) -> None: ...
+
+    async def reset(self) -> None: ...
+
+
 @dataclass(frozen=True)
 class GenerationRequest:
     config: TaskConfig
@@ -35,6 +44,9 @@ class GenerationRequest:
     # JSON Schema for structured output. Callers still validate the result: constrained decoding is not
     # available on every deployment (for example CMEK organisations) and a fallback model may answer.
     json_schema: dict[str, Any] | None = None
+    # When set, the provider streams the answer and passes text to the sink as it arrives. The result is the same
+    # as a non-streamed call: complete text, usage and stop reason.
+    stream: StreamSink | None = None
 
 
 @dataclass(frozen=True)

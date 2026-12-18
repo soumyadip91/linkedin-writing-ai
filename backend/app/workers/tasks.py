@@ -14,6 +14,7 @@ from app.core.config import get_settings
 from app.core.db import create_worker_engine, set_system_context
 from app.core.logging import configure_logging
 from app.domain.dna import pipeline as dna_pipeline  # noqa: F401 - registers Writing DNA handlers
+from app.domain.generation import pipeline as generation_pipeline  # noqa: F401 - registers generation handlers
 from app.domain.jobs.service import create_job, send_to_broker
 from app.domain.research import pipeline as research_pipeline  # noqa: F401 - registers research handlers
 from app.domain.resources import pipeline  # noqa: F401 - registers resource handlers
