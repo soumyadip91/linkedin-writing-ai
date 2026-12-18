@@ -14,6 +14,7 @@ const NAV = [
   { href: "/dashboard", label: "Dashboard" },
   { href: "/dna", label: "Writing DNA" },
   { href: "/resources", label: "Resources" },
+  { href: "/research", label: "Research" },
   { href: "/settings", label: "Settings" },
 ];
 

@@ -38,6 +38,13 @@ from app.models.mastery import (
     WritingMode,
     WritingModeSkill,
 )
+from app.models.research import (
+    ResearchBrief,
+    ResearchClaim,
+    ResearchClaimSource,
+    ResearchSession,
+    ResearchSource,
+)
 from app.models.resources import (
     Resource,
     ResourceCategory,
@@ -75,6 +82,11 @@ __all__ = [
     "Permission",
     "ProfessionalDomain",
     "ProfessionalSkill",
+    "ResearchBrief",
+    "ResearchClaim",
+    "ResearchClaimSource",
+    "ResearchSession",
+    "ResearchSource",
     "Resource",
     "ResourceCategory",
     "ResourceCollection",

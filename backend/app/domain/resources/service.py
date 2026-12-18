@@ -272,6 +272,71 @@ async def create_from_url(
     return resource, job
 
 
+async def create_from_snapshot(
+    session: AsyncSession,
+    workspace_id: uuid.UUID,
+    user_id: uuid.UUID,
+    *,
+    url: str,
+    final_url: str | None,
+    snapshot: bytes,
+    content_type: str,
+    http_status: int | None,
+    retrieved_at: datetime | None,
+    robots_allowed: bool | None,
+    fields: CommonFields,
+) -> tuple[Resource, JobRef]:
+    """Add a page that was already fetched (e.g. a research source) without fetching it again.
+
+    The snapshot is copied to a new object so the resource and the research session can be deleted independently.
+    """
+    try:
+        parsed = parse_url(url)
+        normalized = normalize_url(url)
+    except FetchBlocked as exc:
+        raise ValidationFailed(exc.message, code=exc.code) from exc
+    await _check_quota(session, workspace_id)
+    existing = await session.scalar(
+        select(Resource.id)
+        .join(ResourceUrl, ResourceUrl.resource_id == Resource.id)
+        .where(
+            ResourceUrl.workspace_id == workspace_id,
+            ResourceUrl.normalized_url == normalized,
+            Resource.deleted_at.is_(None),
+        )
+    )
+    if existing is not None:
+        raise Conflict(
+            "This page is already in your library.", code="duplicate_resource", extra={"resource_id": str(existing)}
+        )
+    key = new_key(workspace_id, "snapshots")
+    await get_storage().put(key, snapshot, content_type.split(";", 1)[0].strip())
+    resource = await _new_resource(
+        session,
+        workspace_id,
+        user_id,
+        "website",
+        _clean_title(fields.title, parsed.host + parsed.path_and_query),
+        fields,
+    )
+    resource.content_hash = hashlib.sha256(snapshot).digest()
+    resource.url = ResourceUrl(
+        resource_id=resource.id,
+        workspace_id=workspace_id,
+        original_url=parsed.url,
+        normalized_url=normalized,
+        final_url=final_url,
+        http_status=http_status,
+        content_type=content_type,
+        retrieved_at=retrieved_at,
+        robots_allowed=robots_allowed,
+        snapshot_key=key,
+    )
+    await session.flush()
+    job = await queue_processing(session, resource, user_id, auto_title=not fields.title)
+    return resource, job
+
+
 async def create_note(
     session: AsyncSession, workspace_id: uuid.UUID, user_id: uuid.UUID, *, body: str, fields: CommonFields
 ) -> tuple[Resource, JobRef]:

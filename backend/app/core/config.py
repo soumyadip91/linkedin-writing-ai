@@ -142,6 +142,20 @@ class Settings(BaseSettings):
     # Items always included per required skill when a writing mode is given.
     mastery_structured_per_skill: int = 2
 
+    # --- research (docs/INTELLIGENCE.md §4; search via Tavily per D-07) ---
+    tavily_api_key: SecretStr | None = None
+    tavily_base_url: str = "https://api.tavily.com"
+    tavily_timeout_seconds: float = 20.0
+    # Billed cost of one search call, recorded per research session (Tavily basic search = 1 credit).
+    search_cost_per_call_usd: float = 0.008
+    research_max_runs_per_month: int = 60
+    research_max_active_runs: int = 2
+    research_fetch_concurrency: int = 4
+    research_max_source_chars: int = 60_000
+    research_max_claims_per_source: int = 12
+    # Two statistics on the same metric conflict when they differ by more than this fraction.
+    research_conflict_tolerance: float = 0.2
+
     # --- fetcher (URL imports) ---
     fetch_user_agent: str = "WritingIntelligenceBot/0.1 (+https://example.invalid/bot)"
     fetch_connect_timeout_seconds: float = 5.0
