@@ -192,6 +192,9 @@ async def me(db: SystemDb, user: CurrentUser = Depends(current_user)) -> MeRespo
             industry=p.industry,
             timezone=p.timezone,
             ai_training_opt_in=p.ai_training_opt_in,
+            default_content_type=p.default_content_type,
+            default_mode=p.default_mode,
+            default_audience=p.default_audience,
         ),
         workspace=WorkspaceOut(
             id=workspace.id, name=workspace.name, kind=workspace.kind, plan=workspace.plan, role=role

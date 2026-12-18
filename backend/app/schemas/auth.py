@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import uuid
 from datetime import datetime
+from typing import Literal
 from zoneinfo import available_timezones
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
@@ -58,12 +59,18 @@ class WorkspaceOut(BaseModel):
     role: str
 
 
+WritingContentType = Literal["linkedin_post", "linkedin_article", "newsletter", "blog_post", "email", "other"]
+
+
 class ProfileOut(BaseModel):
     display_name: str
     headline: str | None
     industry: str | None
     timezone: str
     ai_training_opt_in: bool
+    default_content_type: WritingContentType | None = None
+    default_mode: str | None = None
+    default_audience: str | None = None
 
 
 class MeResponse(BaseModel):
@@ -88,6 +95,10 @@ class ProfileUpdate(StrictModel):
     industry: str | None = Field(default=None, max_length=120)
     timezone: str | None = Field(default=None, max_length=64)
     ai_training_opt_in: bool | None = None
+    # Writing defaults for the Studio. null clears a default.
+    default_content_type: WritingContentType | None = None
+    default_mode: str | None = Field(default=None, max_length=64)
+    default_audience: str | None = Field(default=None, max_length=300)
 
     @field_validator("timezone")
     @classmethod

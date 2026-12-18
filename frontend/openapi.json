@@ -1,6 +1,75 @@
 {
   "components": {
     "schemas": {
+      "AccountUsageOut": {
+        "properties": {
+          "active_generations": {
+            "$ref": "#/components/schemas/MeterOut"
+          },
+          "active_research_runs": {
+            "$ref": "#/components/schemas/MeterOut"
+          },
+          "ai_calls": {
+            "title": "Ai Calls",
+            "type": "integer"
+          },
+          "ai_cost_usd": {
+            "title": "Ai Cost Usd",
+            "type": "number"
+          },
+          "ai_input_tokens": {
+            "title": "Ai Input Tokens",
+            "type": "integer"
+          },
+          "ai_output_tokens": {
+            "title": "Ai Output Tokens",
+            "type": "integer"
+          },
+          "generations": {
+            "$ref": "#/components/schemas/MeterOut"
+          },
+          "period_end": {
+            "format": "date-time",
+            "title": "Period End",
+            "type": "string"
+          },
+          "period_start": {
+            "format": "date-time",
+            "title": "Period Start",
+            "type": "string"
+          },
+          "research_runs": {
+            "$ref": "#/components/schemas/MeterOut"
+          },
+          "resources": {
+            "$ref": "#/components/schemas/MeterOut"
+          },
+          "search_cost_usd": {
+            "title": "Search Cost Usd",
+            "type": "number"
+          },
+          "storage_bytes": {
+            "$ref": "#/components/schemas/MeterOut"
+          }
+        },
+        "required": [
+          "period_start",
+          "period_end",
+          "generations",
+          "active_generations",
+          "research_runs",
+          "active_research_runs",
+          "resources",
+          "storage_bytes",
+          "ai_calls",
+          "ai_input_tokens",
+          "ai_output_tokens",
+          "ai_cost_usd",
+          "search_cost_usd"
+        ],
+        "title": "AccountUsageOut",
+        "type": "object"
+      },
       "AnalysisOut": {
         "properties": {
           "error_code": {
@@ -1081,6 +1150,86 @@
         "title": "CsrfResponse",
         "type": "object"
       },
+      "DashboardOut": {
+        "properties": {
+          "display_name": {
+            "title": "Display Name",
+            "type": "string"
+          },
+          "dna": {
+            "$ref": "#/components/schemas/DnaSummaryOut"
+          },
+          "learning_pending": {
+            "title": "Learning Pending",
+            "type": "integer"
+          },
+          "onboarding": {
+            "items": {
+              "$ref": "#/components/schemas/OnboardingStepOut"
+            },
+            "title": "Onboarding",
+            "type": "array"
+          },
+          "onboarding_complete": {
+            "title": "Onboarding Complete",
+            "type": "boolean"
+          },
+          "recent_drafts": {
+            "items": {
+              "$ref": "#/components/schemas/LibraryItemOut"
+            },
+            "title": "Recent Drafts",
+            "type": "array"
+          },
+          "recent_research": {
+            "items": {
+              "$ref": "#/components/schemas/LibraryItemOut"
+            },
+            "title": "Recent Research",
+            "type": "array"
+          },
+          "resources": {
+            "$ref": "#/components/schemas/ResourceSummaryOut"
+          },
+          "usage": {
+            "$ref": "#/components/schemas/AccountUsageOut"
+          }
+        },
+        "required": [
+          "display_name",
+          "onboarding",
+          "onboarding_complete",
+          "dna",
+          "resources",
+          "learning_pending",
+          "recent_drafts",
+          "recent_research",
+          "usage"
+        ],
+        "title": "DashboardOut",
+        "type": "object"
+      },
+      "DeleteAccountIn": {
+        "properties": {
+          "confirm": {
+            "const": "DELETE",
+            "title": "Confirm",
+            "type": "string"
+          },
+          "password": {
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Password",
+            "type": "string"
+          }
+        },
+        "required": [
+          "password",
+          "confirm"
+        ],
+        "title": "DeleteAccountIn",
+        "type": "object"
+      },
       "DeleteAllIn": {
         "properties": {
           "password": {
@@ -1274,6 +1423,69 @@
           }
         },
         "title": "DnaProfileUpdate",
+        "type": "object"
+      },
+      "DnaSummaryOut": {
+        "properties": {
+          "analysis_state": {
+            "title": "Analysis State",
+            "type": "string"
+          },
+          "last_analyzed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Analyzed At"
+          },
+          "min_samples": {
+            "title": "Min Samples",
+            "type": "integer"
+          },
+          "samples": {
+            "title": "Samples",
+            "type": "integer"
+          },
+          "status": {
+            "enum": [
+              "insufficient",
+              "provisional",
+              "established"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "version_number": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Version Number"
+          },
+          "words": {
+            "title": "Words",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "status",
+          "analysis_state",
+          "samples",
+          "words",
+          "min_samples",
+          "version_number",
+          "last_analyzed_at"
+        ],
+        "title": "DnaSummaryOut",
         "type": "object"
       },
       "DocumentOut": {
@@ -2207,6 +2419,101 @@
           "kind"
         ],
         "title": "EvidenceOut",
+        "type": "object"
+      },
+      "ExportOut": {
+        "properties": {
+          "completed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completed At"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "error_message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Message"
+          },
+          "expires_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires At"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "job_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Job Id"
+          },
+          "size_bytes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Size Bytes"
+          },
+          "status": {
+            "enum": [
+              "queued",
+              "running",
+              "ready",
+              "failed",
+              "expired"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "created_at",
+          "completed_at",
+          "expires_at",
+          "size_bytes",
+          "error_message",
+          "job_id"
+        ],
+        "title": "ExportOut",
         "type": "object"
       },
       "FeedbackIn": {
@@ -4696,6 +5003,107 @@
         "title": "LearningEventOut",
         "type": "object"
       },
+      "LibraryItemOut": {
+        "properties": {
+          "content_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Content Type"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "excerpt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Excerpt"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "type": {
+            "enum": [
+              "draft",
+              "project",
+              "research"
+            ],
+            "title": "Type",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "title",
+          "status",
+          "content_type",
+          "excerpt",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "LibraryItemOut",
+        "type": "object"
+      },
+      "LibraryPageOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/LibraryItemOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "limit": {
+            "title": "Limit",
+            "type": "integer"
+          },
+          "offset": {
+            "title": "Offset",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "limit",
+          "offset"
+        ],
+        "title": "LibraryPageOut",
+        "type": "object"
+      },
       "LoginRequest": {
         "additionalProperties": false,
         "properties": {
@@ -4915,6 +5323,24 @@
           }
         },
         "title": "MetadataOut",
+        "type": "object"
+      },
+      "MeterOut": {
+        "properties": {
+          "limit": {
+            "title": "Limit",
+            "type": "integer"
+          },
+          "used": {
+            "title": "Used",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "used",
+          "limit"
+        ],
+        "title": "MeterOut",
         "type": "object"
       },
       "ModeOut": {
@@ -5417,6 +5843,41 @@
         "title": "ObservationOut",
         "type": "object"
       },
+      "OnboardingStepOut": {
+        "properties": {
+          "done": {
+            "title": "Done",
+            "type": "boolean"
+          },
+          "href": {
+            "title": "Href",
+            "type": "string"
+          },
+          "key": {
+            "enum": [
+              "verify_email",
+              "add_samples",
+              "build_dna",
+              "add_resource",
+              "first_draft"
+            ],
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "done",
+          "href"
+        ],
+        "title": "OnboardingStepOut",
+        "type": "object"
+      },
       "OptionsOut": {
         "properties": {
           "authorship": {
@@ -5738,6 +6199,47 @@
             "title": "Ai Training Opt In",
             "type": "boolean"
           },
+          "default_audience": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Default Audience"
+          },
+          "default_content_type": {
+            "anyOf": [
+              {
+                "enum": [
+                  "linkedin_post",
+                  "linkedin_article",
+                  "newsletter",
+                  "blog_post",
+                  "email",
+                  "other"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Default Content Type"
+          },
+          "default_mode": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Default Mode"
+          },
           "display_name": {
             "title": "Display Name",
             "type": "string"
@@ -5792,6 +6294,49 @@
               }
             ],
             "title": "Ai Training Opt In"
+          },
+          "default_audience": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Default Audience"
+          },
+          "default_content_type": {
+            "anyOf": [
+              {
+                "enum": [
+                  "linkedin_post",
+                  "linkedin_article",
+                  "newsletter",
+                  "blog_post",
+                  "email",
+                  "other"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Default Content Type"
+          },
+          "default_mode": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Default Mode"
           },
           "display_name": {
             "anyOf": [
@@ -7779,6 +8324,34 @@
           "deleted_at"
         ],
         "title": "ResourceSummary",
+        "type": "object"
+      },
+      "ResourceSummaryOut": {
+        "properties": {
+          "failed": {
+            "title": "Failed",
+            "type": "integer"
+          },
+          "processing": {
+            "title": "Processing",
+            "type": "integer"
+          },
+          "ready": {
+            "title": "Ready",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "total",
+          "ready",
+          "processing",
+          "failed"
+        ],
+        "title": "ResourceSummaryOut",
         "type": "object"
       },
       "ResourceUpdate": {
@@ -10323,6 +10896,134 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/v1/account": {
+      "delete": {
+        "description": "Delete the account and all of its data. Needs the password; sign-in stops working at once and the data is\npurged by a background job (normally within minutes, always within 24 hours).",
+        "operationId": "delete_account_api_v1_account_delete",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeleteAccountIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete Account",
+        "tags": [
+          "account"
+        ]
+      }
+    },
+    "/api/v1/account/exports": {
+      "get": {
+        "operationId": "list_exports_api_v1_account_exports_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ExportOut"
+                  },
+                  "title": "Response List Exports Api V1 Account Exports Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Exports",
+        "tags": [
+          "account"
+        ]
+      },
+      "post": {
+        "description": "Queue a full export of the account's data (ZIP). Only the person who asked can download it.",
+        "operationId": "request_export_api_v1_account_exports_post",
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExportOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Request Export",
+        "tags": [
+          "account"
+        ]
+      }
+    },
+    "/api/v1/account/exports/{export_id}/download": {
+      "get": {
+        "operationId": "download_export_api_v1_account_exports__export_id__download_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "export_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Export Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Download Export",
+        "tags": [
+          "account"
+        ]
+      }
+    },
     "/api/v1/account/password": {
       "put": {
         "operationId": "change_password_api_v1_account_password_put",
@@ -10480,6 +11181,28 @@
           }
         },
         "summary": "Revoke Session",
+        "tags": [
+          "account"
+        ]
+      }
+    },
+    "/api/v1/account/usage": {
+      "get": {
+        "description": "Usage this calendar month (UTC) against the workspace's limits, and AI spend from the metering ledger.",
+        "operationId": "get_usage_api_v1_account_usage_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountUsageOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Usage",
         "tags": [
           "account"
         ]
@@ -12070,6 +12793,27 @@
         ]
       }
     },
+    "/api/v1/dashboard": {
+      "get": {
+        "operationId": "dashboard_api_v1_dashboard_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DashboardOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Dashboard",
+        "tags": [
+          "overview"
+        ]
+      }
+    },
     "/api/v1/dna": {
       "delete": {
         "description": "Delete every DNA record of the workspace. Requires the account password (re-authentication).",
@@ -13357,6 +14101,152 @@
         "summary": "Reject Learning",
         "tags": [
           "learning"
+        ]
+      }
+    },
+    "/api/v1/library": {
+      "get": {
+        "description": "Drafts, projects and research runs in one list, newest activity first.",
+        "operationId": "library_api_v1_library_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "type",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "draft",
+                    "project",
+                    "research"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Type"
+            }
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 200,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Q"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 32,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "from",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "From"
+            }
+          },
+          {
+            "in": "query",
+            "name": "to",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "To"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 30,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LibraryPageOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Library",
+        "tags": [
+          "overview"
         ]
       }
     },

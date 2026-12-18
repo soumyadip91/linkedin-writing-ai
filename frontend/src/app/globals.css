@@ -4,7 +4,7 @@
   --color-background: #ffffff;
   --color-foreground: #0f172a;
   --color-muted: #f1f5f9;
-  --color-muted-foreground: #64748b;
+  --color-muted-foreground: #475569;
   --color-border: #e2e8f0;
   --color-card: #ffffff;
   --color-primary: #0a66c2;
@@ -18,4 +18,17 @@ body {
   background: var(--color-muted);
   color: var(--color-foreground);
   font-family: var(--font-sans);
+}
+
+/* WCAG 1.4.1: a link inside running text must not rely on colour alone. */
+p a,
+.prose-links a {
+  text-decoration-line: underline;
+  text-underline-offset: 2px;
+}
+
+/* Grid items may shrink below their content's width (long URLs, user agents, file names), so a page never
+   scrolls sideways on a 360 px screen (NFR-11). Long text inside still truncates or wraps where it is set to. */
+.grid > * {
+  min-width: 0;
 }

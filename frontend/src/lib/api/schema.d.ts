@@ -4,6 +4,65 @@
  */
 
 export interface paths {
+    "/api/v1/account": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete Account
+         * @description Delete the account and all of its data. Needs the password; sign-in stops working at once and the data is
+         *     purged by a background job (normally within minutes, always within 24 hours).
+         */
+        delete: operations["delete_account_api_v1_account_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/account/exports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Exports */
+        get: operations["list_exports_api_v1_account_exports_get"];
+        put?: never;
+        /**
+         * Request Export
+         * @description Queue a full export of the account's data (ZIP). Only the person who asked can download it.
+         */
+        post: operations["request_export_api_v1_account_exports_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/account/exports/{export_id}/download": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Download Export */
+        get: operations["download_export_api_v1_account_exports__export_id__download_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/account/password": {
         parameters: {
             query?: never;
@@ -68,6 +127,26 @@ export interface paths {
         post?: never;
         /** Revoke Session */
         delete: operations["revoke_session_api_v1_account_sessions__session_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/account/usage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Usage
+         * @description Usage this calendar month (UTC) against the workspace's limits, and AI spend from the metering ledger.
+         */
+        get: operations["get_usage_api_v1_account_usage_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -624,6 +703,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/dashboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Dashboard */
+        get: operations["dashboard_api_v1_dashboard_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/dna": {
         parameters: {
             query?: never;
@@ -1096,6 +1192,26 @@ export interface paths {
         put?: never;
         /** Reject Learning */
         post: operations["reject_learning_api_v1_learning__event_id__reject_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/library": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Library
+         * @description Drafts, projects and research runs in one list, newest activity first.
+         */
+        get: operations["library_api_v1_library_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -2036,6 +2152,35 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AccountUsageOut */
+        AccountUsageOut: {
+            active_generations: components["schemas"]["MeterOut"];
+            active_research_runs: components["schemas"]["MeterOut"];
+            /** Ai Calls */
+            ai_calls: number;
+            /** Ai Cost Usd */
+            ai_cost_usd: number;
+            /** Ai Input Tokens */
+            ai_input_tokens: number;
+            /** Ai Output Tokens */
+            ai_output_tokens: number;
+            generations: components["schemas"]["MeterOut"];
+            /**
+             * Period End
+             * Format: date-time
+             */
+            period_end: string;
+            /**
+             * Period Start
+             * Format: date-time
+             */
+            period_start: string;
+            research_runs: components["schemas"]["MeterOut"];
+            resources: components["schemas"]["MeterOut"];
+            /** Search Cost Usd */
+            search_cost_usd: number;
+            storage_bytes: components["schemas"]["MeterOut"];
+        };
         /** AnalysisOut */
         AnalysisOut: {
             /** Error Code */
@@ -2377,6 +2522,34 @@ export interface components {
             /** Csrf Token */
             csrf_token: string;
         };
+        /** DashboardOut */
+        DashboardOut: {
+            /** Display Name */
+            display_name: string;
+            dna: components["schemas"]["DnaSummaryOut"];
+            /** Learning Pending */
+            learning_pending: number;
+            /** Onboarding */
+            onboarding: components["schemas"]["OnboardingStepOut"][];
+            /** Onboarding Complete */
+            onboarding_complete: boolean;
+            /** Recent Drafts */
+            recent_drafts: components["schemas"]["LibraryItemOut"][];
+            /** Recent Research */
+            recent_research: components["schemas"]["LibraryItemOut"][];
+            resources: components["schemas"]["ResourceSummaryOut"];
+            usage: components["schemas"]["AccountUsageOut"];
+        };
+        /** DeleteAccountIn */
+        DeleteAccountIn: {
+            /**
+             * Confirm
+             * @constant
+             */
+            confirm: "DELETE";
+            /** Password */
+            password: string;
+        };
         /** DeleteAllIn */
         DeleteAllIn: {
             /** Password */
@@ -2434,6 +2607,26 @@ export interface components {
             single_content_type?: boolean | null;
             /** Use Past Positions */
             use_past_positions?: boolean | null;
+        };
+        /** DnaSummaryOut */
+        DnaSummaryOut: {
+            /** Analysis State */
+            analysis_state: string;
+            /** Last Analyzed At */
+            last_analyzed_at: string | null;
+            /** Min Samples */
+            min_samples: number;
+            /** Samples */
+            samples: number;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "insufficient" | "provisional" | "established";
+            /** Version Number */
+            version_number: number | null;
+            /** Words */
+            words: number;
         };
         /** DocumentOut */
         DocumentOut: {
@@ -2765,6 +2958,34 @@ export interface components {
             sample_title?: string | null;
             /** Value */
             value?: number | null;
+        };
+        /** ExportOut */
+        ExportOut: {
+            /** Completed At */
+            completed_at: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Error Message */
+            error_message: string | null;
+            /** Expires At */
+            expires_at: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Job Id */
+            job_id: string | null;
+            /** Size Bytes */
+            size_bytes: number | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "queued" | "running" | "ready" | "failed" | "expired";
         };
         /** FeedbackIn */
         FeedbackIn: {
@@ -3550,6 +3771,48 @@ export interface components {
             /** Title */
             title: string;
         };
+        /** LibraryItemOut */
+        LibraryItemOut: {
+            /** Content Type */
+            content_type: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Excerpt */
+            excerpt: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Status */
+            status: string;
+            /** Title */
+            title: string;
+            /**
+             * Type
+             * @enum {string}
+             */
+            type: "draft" | "project" | "research";
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /** LibraryPageOut */
+        LibraryPageOut: {
+            /** Items */
+            items: components["schemas"]["LibraryItemOut"][];
+            /** Limit */
+            limit: number;
+            /** Offset */
+            offset: number;
+            /** Total */
+            total: number;
+        };
         /** LoginRequest */
         LoginRequest: {
             /**
@@ -3613,6 +3876,13 @@ export interface components {
             publisher?: string | null;
             /** Site Name */
             site_name?: string | null;
+        };
+        /** MeterOut */
+        MeterOut: {
+            /** Limit */
+            limit: number;
+            /** Used */
+            used: number;
         };
         /** ModeOut */
         ModeOut: {
@@ -3775,6 +4045,20 @@ export interface components {
             /** Support Count */
             support_count: number;
         };
+        /** OnboardingStepOut */
+        OnboardingStepOut: {
+            /** Done */
+            done: boolean;
+            /** Href */
+            href: string;
+            /**
+             * Key
+             * @enum {string}
+             */
+            key: "verify_email" | "add_samples" | "build_dna" | "add_resource" | "first_draft";
+            /** Label */
+            label: string;
+        };
         /** OptionsOut */
         OptionsOut: {
             /** Authorship */
@@ -3871,6 +4155,12 @@ export interface components {
         ProfileOut: {
             /** Ai Training Opt In */
             ai_training_opt_in: boolean;
+            /** Default Audience */
+            default_audience?: string | null;
+            /** Default Content Type */
+            default_content_type?: ("linkedin_post" | "linkedin_article" | "newsletter" | "blog_post" | "email" | "other") | null;
+            /** Default Mode */
+            default_mode?: string | null;
             /** Display Name */
             display_name: string;
             /** Headline */
@@ -3884,6 +4174,12 @@ export interface components {
         ProfileUpdate: {
             /** Ai Training Opt In */
             ai_training_opt_in?: boolean | null;
+            /** Default Audience */
+            default_audience?: string | null;
+            /** Default Content Type */
+            default_content_type?: ("linkedin_post" | "linkedin_article" | "newsletter" | "blog_post" | "email" | "other") | null;
+            /** Default Mode */
+            default_mode?: string | null;
             /** Display Name */
             display_name?: string | null;
             /** Headline */
@@ -4451,6 +4747,17 @@ export interface components {
             updated_at: string;
             /** Usage Classifications */
             usage_classifications: string[];
+        };
+        /** ResourceSummaryOut */
+        ResourceSummaryOut: {
+            /** Failed */
+            failed: number;
+            /** Processing */
+            processing: number;
+            /** Ready */
+            ready: number;
+            /** Total */
+            total: number;
         };
         /** ResourceUpdate */
         ResourceUpdate: {
@@ -5248,6 +5555,110 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    delete_account_api_v1_account_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeleteAccountIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_exports_api_v1_account_exports_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExportOut"][];
+                };
+            };
+        };
+    };
+    request_export_api_v1_account_exports_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExportOut"];
+                };
+            };
+        };
+    };
+    download_export_api_v1_account_exports__export_id__download_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                export_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     change_password_api_v1_account_password_put: {
         parameters: {
             query?: never;
@@ -5379,6 +5790,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_usage_api_v1_account_usage_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountUsageOut"];
                 };
             };
         };
@@ -6483,6 +6914,26 @@ export interface operations {
             };
         };
     };
+    dashboard_api_v1_dashboard_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DashboardOut"];
+                };
+            };
+        };
+    };
     delete_all_dna_api_v1_dna_delete: {
         parameters: {
             query?: never;
@@ -7385,6 +7836,43 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LearningEventOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    library_api_v1_library_get: {
+        parameters: {
+            query?: {
+                type?: ("draft" | "project" | "research") | null;
+                q?: string | null;
+                status?: string | null;
+                from?: string | null;
+                to?: string | null;
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LibraryPageOut"];
                 };
             };
             /** @description Validation Error */

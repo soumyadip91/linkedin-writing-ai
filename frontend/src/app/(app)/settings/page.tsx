@@ -13,16 +13,27 @@ import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
 import { api, unwrap, type Schemas } from "@/lib/api/client";
 import { errorMessage } from "@/lib/api/errors";
-import { meQueryKey } from "@/lib/auth";
+import {
+  DeleteAccountSection,
+  ExportSection,
+  UsageSection,
+  WritingDefaultsSection,
+} from "@/components/account/settings-sections";
+import { meQueryKey, useMe } from "@/lib/auth";
 import { changePasswordSchema, PASSWORD_MIN, profileSchema } from "@/lib/validation";
 
 export default function SettingsPage() {
+  const me = useMe();
   return (
     <div className="grid gap-6">
       <h1 className="text-2xl font-semibold">Settings</h1>
       <ProfileSection />
+      <WritingDefaultsSection />
+      <UsageSection />
       <PasswordSection />
       <SessionsSection />
+      <ExportSection emailVerified={me.data?.email_verified ?? false} />
+      <DeleteAccountSection />
     </div>
   );
 }

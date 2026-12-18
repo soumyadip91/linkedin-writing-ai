@@ -77,6 +77,10 @@ class UserProfile(TimestampMixin, Base):
     industry: Mapped[str | None] = mapped_column(String(120))
     timezone: Mapped[str] = mapped_column(String(64), nullable=False, server_default="UTC")
     ai_training_opt_in: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default=text("false"))
+    # Writing defaults that pre-fill the Studio form. The mode is stored by slug and checked when it is set.
+    default_content_type: Mapped[str | None] = mapped_column(String(32))
+    default_mode: Mapped[str | None] = mapped_column(String(64))
+    default_audience: Mapped[str | None] = mapped_column(String(300))
 
     user: Mapped[User] = relationship(back_populates="profile")
 

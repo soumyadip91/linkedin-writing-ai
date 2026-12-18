@@ -25,6 +25,7 @@ celery_app.conf.update(
     beat_schedule={
         "sweep-undelivered-jobs": {"task": "app.workers.tasks.sweep_jobs", "schedule": 30.0},
         "purge-expired-auth": {"task": "app.workers.tasks.schedule_auth_purge", "schedule": 24 * 3600.0},
+        "expire-data-exports": {"task": "app.workers.tasks.schedule_export_expiry", "schedule": 24 * 3600.0},
     },
 )
 celery_app.autodiscover_tasks(["app.workers"], related_name="tasks", force=True)

@@ -177,6 +177,13 @@ class Settings(BaseSettings):
     learning_min_share: float = 0.6
     learning_window: int = 10
 
+    # --- account data rights (Phase 8; NFR-9) ---
+    # A finished export stays downloadable for this many days, then the file is deleted.
+    export_retention_days: int = 7
+    # Original uploaded files are added to an export until their total reaches this size; the rest are listed.
+    export_max_original_bytes: int = 500 * 1024 * 1024
+    export_max_per_day: int = 3
+
     # --- fetcher (URL imports) ---
     fetch_user_agent: str = "WritingIntelligenceBot/0.1 (+https://example.invalid/bot)"
     fetch_connect_timeout_seconds: float = 5.0

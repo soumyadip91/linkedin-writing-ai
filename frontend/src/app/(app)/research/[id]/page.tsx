@@ -332,9 +332,10 @@ function ClaimRefs({
           type="button"
           onClick={() => onClaim(n)}
           className="rounded bg-muted px-1 text-xs text-primary hover:underline"
-          aria-label={`Show claim ${n}`}
+          title={`Show claim ${n}`}
         >
           C{n}
+          <span className="sr-only"> (show claim {n})</span>
         </button>
       ))}
     </span>
