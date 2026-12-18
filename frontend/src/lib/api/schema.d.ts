@@ -461,6 +461,27 @@ export interface paths {
         patch: operations["update_draft_api_v1_content__draft_id__patch"];
         trace?: never;
     };
+    "/api/v1/content/{draft_id}/evaluation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Draft Evaluation
+         * @description The latest review of a version (the current one by default), with its findings and the user's own
+         *     responses to them. `evaluation` is null when the version has not been reviewed.
+         */
+        get: operations["draft_evaluation_api_v1_content__draft_id__evaluation_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/content/{draft_id}/export": {
         parameters: {
             query?: never;
@@ -475,6 +496,27 @@ export interface paths {
         get: operations["export_draft_api_v1_content__draft_id__export_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/content/{draft_id}/feedback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Draft Feedback
+         * @description Rate a version, give it a thumbs up or down, comment on it, or accept or dismiss one review finding.
+         *     Feedback is stored for the review history; it never changes the Writing DNA by itself.
+         */
+        post: operations["draft_feedback_api_v1_content__draft_id__feedback_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -496,6 +538,27 @@ export interface paths {
         get: operations["draft_provenance_api_v1_content__draft_id__provenance_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/content/{draft_id}/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Review Draft
+         * @description Review a version again (`refine: false`), or review it and improve what fails (`refine: true`). Runs in the
+         *     background like generation; an improvement is saved as a new `ai_refine` version and never overwrites one.
+         */
+        post: operations["review_draft_api_v1_content__draft_id__review_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -982,6 +1045,57 @@ export interface paths {
         get: operations["job_events_api_v1_jobs__job_id__events_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/learning": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Learning */
+        get: operations["list_learning_api_v1_learning_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/learning/{event_id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approve Learning */
+        post: operations["approve_learning_api_v1_learning__event_id__approve_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/learning/{event_id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reject Learning */
+        post: operations["reject_learning_api_v1_learning__event_id__reject_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2459,6 +2573,14 @@ export interface components {
             /** Word Count */
             word_count: number;
         };
+        /** DraftEvaluationOut */
+        DraftEvaluationOut: {
+            evaluation: components["schemas"]["EvaluationOut"] | null;
+            /** Rating */
+            rating: number | null;
+            /** Thumbs */
+            thumbs: ("up" | "down") | null;
+        };
         /** DraftOut */
         DraftOut: {
             /** Content Type */
@@ -2514,6 +2636,8 @@ export interface components {
         };
         /** DraftSaveOut */
         DraftSaveOut: {
+            /** Learning Proposals */
+            learning_proposals?: components["schemas"]["LearningEventOut"][];
             /** Unreferenced Markers */
             unreferenced_markers: string[];
             version: components["schemas"]["DraftVersionDetailOut"];
@@ -2584,6 +2708,40 @@ export interface components {
              */
             email: string;
         };
+        /** EvaluationOut */
+        EvaluationOut: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Critic Available */
+            critic_available: boolean;
+            /** Critic Model */
+            critic_model: string | null;
+            /**
+             * Draft Version Id
+             * Format: uuid
+             */
+            draft_version_id: string;
+            /** Findings */
+            findings: components["schemas"]["FindingOut"][];
+            /** Generation Run Id */
+            generation_run_id: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Result */
+            result: {
+                [key: string]: unknown;
+            };
+            /** Revision Status */
+            revision_status: string;
+            /** Version Number */
+            version_number: number;
+        };
         /** EvidenceOut */
         EvidenceOut: {
             /** Char End */
@@ -2608,6 +2766,45 @@ export interface components {
             /** Value */
             value?: number | null;
         };
+        /** FeedbackIn */
+        FeedbackIn: {
+            /** Comment */
+            comment?: string | null;
+            /** Finding Id */
+            finding_id?: string | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "rating" | "thumbs" | "comment" | "suggestion_accepted" | "suggestion_rejected";
+            /** Rating */
+            rating?: number | null;
+            /** Thumbs */
+            thumbs?: ("up" | "down") | null;
+            /** Version Id */
+            version_id?: string | null;
+        };
+        /** FeedbackOut */
+        FeedbackOut: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Draft Version Id */
+            draft_version_id: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Kind */
+            kind: string;
+            /** Target Id */
+            target_id: string | null;
+            /** Target Type */
+            target_type: string;
+        };
         /** FileOut */
         FileOut: {
             /** Mime Type */
@@ -2618,6 +2815,46 @@ export interface components {
             page_count: number | null;
             /** Size Bytes */
             size_bytes: number;
+        };
+        /** FindingOut */
+        FindingOut: {
+            /** Blocking */
+            blocking: boolean;
+            /** Criterion Key */
+            criterion_key: string | null;
+            /** Data */
+            data: {
+                [key: string]: unknown;
+            };
+            /** Direction */
+            direction: string | null;
+            /** Excerpt */
+            excerpt: string | null;
+            /** Explanation */
+            explanation: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Ordinal */
+            ordinal: number;
+            /** Resolved In Version Id */
+            resolved_in_version_id: string | null;
+            /** Severity */
+            severity: string;
+            /** Source */
+            source: string;
+            /** Span End */
+            span_end: number | null;
+            /** Span Start */
+            span_start: number | null;
+            /** Type */
+            type: string;
+            /** User Response */
+            user_response: ("accepted" | "dismissed") | null;
+            /** Verdict */
+            verdict: string;
         };
         /** GenerateIn */
         GenerateIn: {
@@ -2638,7 +2875,7 @@ export interface components {
             content_type: "linkedin_post" | "linkedin_article" | "newsletter" | "blog_post" | "email" | "other";
             /**
              * Max Refinement Cycles
-             * @default 2
+             * @default 1
              */
             max_refinement_cycles: number;
             /** Mode */
@@ -3277,6 +3514,41 @@ export interface components {
             title: string;
             /** Version */
             version: number;
+        };
+        /** LearningEventOut */
+        LearningEventOut: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Decided At */
+            decided_at: string | null;
+            /** Description */
+            description: string;
+            /** Event Type */
+            event_type: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Pattern Key */
+            pattern_key: string;
+            /** Payload */
+            payload: {
+                [key: string]: unknown;
+            };
+            /** Resulting Dna Version Id */
+            resulting_dna_version_id: string | null;
+            /** Resulting Preference Id */
+            resulting_preference_id: string | null;
+            /** Source Feedback Id */
+            source_feedback_id: string | null;
+            /** Status */
+            status: string;
+            /** Title */
+            title: string;
         };
         /** LoginRequest */
         LoginRequest: {
@@ -4238,10 +4510,37 @@ export interface components {
             /** Semantic Used */
             semantic_used: boolean;
         };
+        /** ReviewIn */
+        ReviewIn: {
+            /**
+             * Max Refinement Cycles
+             * @default 1
+             */
+            max_refinement_cycles: number;
+            /**
+             * Refine
+             * @default false
+             */
+            refine: boolean;
+            /** Version Id */
+            version_id?: string | null;
+        };
         /** ReviewNote */
         ReviewNote: {
             /** Note */
             note?: string | null;
+        };
+        /** ReviewOut */
+        ReviewOut: {
+            /** Estimated Cost Usd */
+            estimated_cost_usd: string;
+            /** Job Id */
+            job_id: string | null;
+            /** Max Cost Usd */
+            max_cost_usd: string;
+            /** Quota Remaining */
+            quota_remaining: number;
+            run: components["schemas"]["GenerationRunOut"];
         };
         /** RubricOut */
         RubricOut: {
@@ -5883,6 +6182,39 @@ export interface operations {
             };
         };
     };
+    draft_evaluation_api_v1_content__draft_id__evaluation_get: {
+        parameters: {
+            query?: {
+                version_id?: string | null;
+            };
+            header?: never;
+            path: {
+                draft_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DraftEvaluationOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     export_draft_api_v1_content__draft_id__export_get: {
         parameters: {
             query?: {
@@ -5903,6 +6235,41 @@ export interface operations {
                 };
                 content: {
                     "text/plain": string;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    draft_feedback_api_v1_content__draft_id__feedback_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                draft_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FeedbackIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeedbackOut"];
                 };
             };
             /** @description Validation Error */
@@ -5938,6 +6305,41 @@ export interface operations {
                     "application/json": {
                         [key: string]: unknown;
                     };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    review_draft_api_v1_content__draft_id__review_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                draft_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReviewIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewOut"];
                 };
             };
             /** @description Validation Error */
@@ -6890,6 +7292,99 @@ export interface operations {
                 };
                 content: {
                     "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_learning_api_v1_learning_get: {
+        parameters: {
+            query?: {
+                status?: ("proposed" | "approved" | "rejected" | "applied") | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LearningEventOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    approve_learning_api_v1_learning__event_id__approve_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LearningEventOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reject_learning_api_v1_learning__event_id__reject_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LearningEventOut"];
                 };
             };
             /** @description Validation Error */

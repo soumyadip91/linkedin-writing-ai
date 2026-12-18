@@ -34,15 +34,19 @@ from app.core.config import get_settings
 from app.core.db import set_system_context, workspace_session
 from app.core.logging import get_logger
 from app.core.redis import get_redis
+from app.domain.evaluation import refine
+from app.domain.evaluation import service as evaluation
+from app.domain.evaluation.findings import Finding
 from app.domain.generation import citations, context, intent, plan, prompts
 from app.domain.generation.budget import slot_budgets
-from app.domain.generation.service import RUN_GENERATION, add_version, touch_project
+from app.domain.generation.service import RUN_GENERATION, add_version, carry_references, touch_project
 from app.domain.jobs.service import publish
 from app.domain.resources.classify import ai_available
 from app.models import AiUsage, BackgroundJob
 from app.models.content import (
     DraftClaimReference,
     DraftKnowledgeReference,
+    DraftVersion,
     GeneratedDraft,
     GenerationRun,
     GenerationStep,
@@ -52,7 +56,20 @@ from app.workers.registry import JobCancelled, JobContext, JobError, RetryableJo
 
 log = get_logger(__name__)
 
-STEPS = ("intent", "mode", "knowledge", "style", "exemplars", "resources", "research", "context", "plan", "draft")
+STEPS = (
+    "intent",
+    "mode",
+    "knowledge",
+    "style",
+    "exemplars",
+    "resources",
+    "research",
+    "context",
+    "plan",
+    "draft",
+    "critique",
+    "refine",
+)
 ORDINAL = {key: n for n, key in enumerate(STEPS, start=1)}
 PROGRESS = {
     "intent": (5, "Understanding the request"),
@@ -65,6 +82,8 @@ PROGRESS = {
     "context": (40, "Assembling the context"),
     "plan": (45, "Developing angles and structure"),
     "draft": (60, "Writing the draft"),
+    "critique": (80, "Reviewing the draft"),
+    "refine": (88, "Improving the draft"),
 }
 
 
@@ -615,6 +634,219 @@ async def _draft_step(
     )
 
 
+# ------------------------------------------------------------------------------------- critique and refine
+
+
+async def _critique_step(
+    ctx: JobContext, run: GenerationRun, draft_id: uuid.UUID, version_id: uuid.UUID, db: AsyncSession
+) -> StepResult:
+    draft = await db.get(GeneratedDraft, draft_id)
+    version = await db.get(DraftVersion, version_id)
+    if draft is None or draft.deleted_at is not None or version is None:
+        raise JobError("draft_not_found", "The draft no longer exists.")
+    if run.kind == "refine":
+        existing = await evaluation.latest_evaluation(db, version.id)
+        if existing is not None:
+            return StepResult(_evaluation_summary(existing.id, version.id, existing.revision_status, existing.result))
+    inputs = await evaluation.load_inputs(db, draft, version)
+    try:
+        outcome = await evaluation.evaluate(
+            db, _scope(ctx, run, "critique"), inputs, retry_on_outage=not await _final_attempt(ctx)
+        )
+    except AIError as exc:
+        raise RetryableJobError(exc.code, "The critic is temporarily unavailable. Retrying.") from exc
+    saved = await evaluation.persist(db, inputs, outcome, run.id)
+    if outcome.critic is None:
+        await _add_warning(db, run, "The critic model could not review this draft; only the automatic checks ran.")
+    return StepResult(
+        _evaluation_summary(saved.id, version.id, saved.revision_status, saved.result),
+        model=saved.critic_model,
+        provider=task_config("critique").provider if outcome.critic else None,
+    )
+
+
+def _evaluation_summary(
+    evaluation_id: uuid.UUID, version_id: uuid.UUID, status: str, result: dict[str, Any]
+) -> dict[str, Any]:
+    return {
+        "evaluation_id": str(evaluation_id),
+        "version_id": str(version_id),
+        "revision_status": status,
+        "counts": result.get("counts"),
+        "critic_available": result.get("critic_available"),
+    }
+
+
+async def _add_warning(db: AsyncSession, run: GenerationRun, message: str) -> None:
+    current = await db.scalar(select(GenerationRun.warnings).where(GenerationRun.id == run.id))
+    warnings = list(current or [])
+    if message not in warnings:
+        warnings.append(message)
+        await db.execute(update(GenerationRun).where(GenerationRun.id == run.id).values(warnings=warnings))
+
+
+def _resolved(before: list[Finding], after: list[Finding]) -> set[int]:
+    """Indexes of `before` problems that no longer appear in `after` (same type, criterion and phrase)."""
+
+    def key(f: Finding) -> tuple[Any, ...]:
+        return (f.source, f.type, f.criterion_key, f.data.get("phrase"), f.data.get("feature"))
+
+    remaining = {key(f) for f in after if f.counts_against}
+    out = set()
+    for n, f in enumerate(before):
+        if f.counts_against and key(f) not in remaining:
+            out.add(n)
+    return out
+
+
+async def _refine_step(
+    ctx: JobContext, run: GenerationRun, draft_id: uuid.UUID, max_cycles: int, db: AsyncSession
+) -> StepResult:
+    s = get_settings()
+    draft = await db.get(GeneratedDraft, draft_id)
+    if draft is None or draft.deleted_at is not None or draft.current_version_id is None:
+        raise JobError("draft_not_found", "The draft no longer exists.")
+    current = await db.get(DraftVersion, draft.current_version_id)
+    assert current is not None
+    latest = await evaluation.latest_evaluation(db, current.id)
+    if latest is None:
+        raise JobError("not_evaluated", "The draft has not been reviewed yet.")
+    rows = await evaluation.evaluation_findings(db, latest.id)
+    findings = evaluation.findings_from_rows(rows)
+    best_version, best_score, best_status = current, refine.score(findings), latest.revision_status
+    cycles: list[dict[str, Any]] = []
+    stop = "max_cycles"
+    cfg = task_config("refine")
+    model = None
+    for cycle in range(1, max_cycles + 1):
+        if best_score == (0, 0, 0) or best_status == "ready":
+            stop = "ready"
+            break
+        plan = refine.build_plan(current.plain_text, findings)
+        if not plan.issues:
+            stop = "nothing_to_fix"
+            break
+        await ctx.progress(88, "refine", f"Improving the draft (cycle {cycle} of {max_cycles})")
+        limit = s.refine_unanchored_change_max if plan.has_unanchored else s.refine_untouched_change_max
+        inputs_style = (
+            await context.load_style(db, draft.workspace_id, slot_budgets(draft.content_type)["style"])
+        ).brief
+        applied = None
+        for strict in (False, True):
+            try:
+                result = await generate_metered(
+                    db,
+                    _scope(ctx, run, "refine"),
+                    "refine",
+                    [
+                        Message(
+                            "user",
+                            refine.REFINE_PROMPT.format(
+                                style=prompts.escape(inputs_style) or "(no Writing DNA profile yet)",
+                                issues=plan.render(current.plain_text),
+                                draft=prompts.escape(current.plain_text),
+                                strict=refine.STRICT if strict else "",
+                            ),
+                        )
+                    ],
+                    system=refine.REFINE_SYSTEM,
+                    json_schema=refine.SCHEMA,
+                )
+            except AIError as exc:
+                if exc.retryable and not await _final_attempt(ctx):
+                    raise RetryableJobError(exc.code, "Refinement failed. Retrying.") from exc
+                # The draft and its review stand; refinement is an improvement, not a requirement.
+                await _add_warning(db, run, "The draft could not be refined automatically; its review is ready.")
+                applied = refine.Applied(current.plain_text, 0, [], 0.0, False, exc.code)
+                break
+            model = result.model
+            applied = refine.apply_edits(current.plain_text, result.text, plan.regions, limit=limit)
+            if applied.accepted or applied.reason != "changed_too_much":
+                break
+        assert applied is not None
+        if not applied.accepted:
+            stop = applied.reason or "rejected"
+            cycles.append(
+                {"cycle": cycle, "accepted": False, "reason": applied.reason, "outside_ratio": applied.outside_ratio}
+            )
+            break
+        known = await _version_markers(db, current.id)
+        checked = citations.process(applied.text, known)
+        new_version = await add_version(
+            db,
+            draft,
+            text=checked.text,
+            origin="ai_refine",
+            user_id=run.created_by,
+            run_id=run.id,
+            parent=current,
+            note=f"Refinement cycle {cycle}: {applied.applied} edit(s) for {len(plan.issues)} issue(s)",
+        )
+        await carry_references(db, current, new_version)
+        inputs = await evaluation.load_inputs(db, draft, new_version)
+        try:
+            outcome = await evaluation.evaluate(
+                db, _scope(ctx, run, "refine"), inputs, retry_on_outage=not await _final_attempt(ctx)
+            )
+        except AIError as exc:
+            raise RetryableJobError(exc.code, "The critic is temporarily unavailable. Retrying.") from exc
+        saved = await evaluation.persist(db, inputs, outcome, run.id)
+        for n in _resolved(findings, outcome.findings):
+            rows[n].resolved_in_version_id = new_version.id
+        new_score = refine.score(outcome.findings)
+        cycles.append(
+            {
+                "cycle": cycle,
+                "accepted": True,
+                "version_id": str(new_version.id),
+                "evaluation_id": str(saved.id),
+                "edits": applied.applied,
+                "edits_rejected": len(applied.rejected),
+                "outside_ratio": applied.outside_ratio,
+                "markers_removed": checked.removed,
+                "score_before": list(best_score),
+                "score_after": list(new_score),
+                "revision_status": saved.revision_status,
+            }
+        )
+        if new_score < best_score:
+            best_version, best_score, best_status = new_version, new_score, saved.revision_status
+            current, findings, rows = new_version, outcome.findings, await evaluation.evaluation_findings(db, saved.id)
+        else:
+            stop = "no_improvement"
+            break
+    if draft.current_version_id != best_version.id:
+        draft.current_version_id = best_version.id
+        await _add_warning(
+            db,
+            run,
+            f"The last refinement did not improve the draft, so version {best_version.version_number} is kept as "
+            "current. The other version is in the history.",
+        )
+    await db.flush()
+    return StepResult(
+        {
+            "cycles": cycles,
+            "stopped": stop,
+            "current_version_id": str(best_version.id),
+            "revision_status": best_status,
+            "score": list(best_score),
+        },
+        model=model,
+        provider=cfg.provider if model else None,
+    )
+
+
+async def _version_markers(db: AsyncSession, version_id: uuid.UUID) -> set[str]:
+    claims = await db.scalars(
+        select(DraftClaimReference.marker).where(DraftClaimReference.draft_version_id == version_id)
+    )
+    passages = await db.scalars(
+        select(ResourceGenerationReference.marker).where(ResourceGenerationReference.draft_version_id == version_id)
+    )
+    return set(claims) | set(passages)
+
+
 # ------------------------------------------------------------------------------------------------- run
 
 
@@ -640,6 +872,8 @@ async def _run(ctx: JobContext, run_id: uuid.UUID) -> dict[str, Any]:
         ctx, run_id, status="running", started_at=run.started_at or _now(), error_code=None, error_message=None
     )
     done = await _completed_steps(ctx, run_id)
+    if run.kind in ("refine", "evaluate_only"):
+        return await _run_review_only(ctx, run, done)
 
     def bind(fn: Callable[..., Awaitable[StepResult]], *args: Any) -> Callable[[AsyncSession], Awaitable[StepResult]]:
         async def call(db: AsyncSession) -> StepResult:
@@ -722,9 +956,54 @@ async def _run(ctx: JobContext, run_id: uuid.UUID) -> dict[str, Any]:
         return await _draft_step(ctx, fresh, await _build_context(fresh, _restricted(done), db), plan_out, angle, db)
 
     draft_out = await _step(ctx, run_id, "draft", done, draft_fn)
+    draft_id = uuid.UUID(draft_out["draft_id"])
+    await _review(ctx, fresh, done, draft_id, uuid.UUID(draft_out["version_id"]), _cycles(req))
     await _set_run(ctx, run_id, status="completed", current_step=None, stage_message="Draft ready", completed_at=_now())
     await ctx.progress(100, "completed", "Draft ready")
     return {"run_id": str(run_id), "draft_id": draft_out["draft_id"], "version_id": draft_out["version_id"]}
+
+
+def _cycles(req: dict[str, Any]) -> int:
+    try:
+        return max(0, min(3, int(req.get("max_refinement_cycles", 1))))
+    except (TypeError, ValueError):
+        return 1
+
+
+async def _review(
+    ctx: JobContext,
+    run: GenerationRun,
+    done: dict[str, dict[str, Any]],
+    draft_id: uuid.UUID,
+    version_id: uuid.UUID,
+    max_cycles: int,
+) -> None:
+    """Steps 13 to 17: review the version, then refine it while that helps (docs/INTELLIGENCE.md §8.1)."""
+
+    async def critique_fn(db: AsyncSession) -> StepResult:
+        return await _critique_step(ctx, run, draft_id, version_id, db)
+
+    await _step(ctx, run.id, "critique", done, critique_fn)
+    if max_cycles <= 0:
+        return
+
+    async def refine_fn(db: AsyncSession) -> StepResult:
+        return await _refine_step(ctx, run, draft_id, max_cycles, db)
+
+    await _step(ctx, run.id, "refine", done, refine_fn)
+
+
+async def _run_review_only(ctx: JobContext, run: GenerationRun, done: dict[str, dict[str, Any]]) -> dict[str, Any]:
+    """Runs of kind `refine` (review if needed, then improve) and `evaluate_only` (review) on an existing draft."""
+    req = _req(run)
+    if run.draft_id is None or not req.get("version_id"):
+        raise JobError("draft_not_found", "The draft to review is missing.")
+    cycles = _cycles(req) if run.kind == "refine" else 0
+    await _review(ctx, run, done, run.draft_id, uuid.UUID(str(req["version_id"])), cycles)
+    message = "Review ready" if run.kind == "evaluate_only" else "Improvements ready"
+    await _set_run(ctx, run.id, status="completed", current_step=None, stage_message=message, completed_at=_now())
+    await ctx.progress(100, "completed", message)
+    return {"run_id": str(run.id), "draft_id": str(run.draft_id)}
 
 
 def _restricted(done: dict[str, dict[str, Any]]) -> dict[str, dict[str, Any]]:

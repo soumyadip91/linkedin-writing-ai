@@ -72,6 +72,11 @@ function Rules({ profile }: { profile: DnaProfile }) {
   );
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const dirty = ruleSignature(items) !== ruleSignature(profile.preferences);
+  const learned = new Set(
+    profile.preferences
+      .filter((p) => p.source === "learned_approved")
+      .map((p) => `${p.kind}\u0000${p.value}`),
+  );
 
   function add(kind: DnaPreferenceIn["kind"], event: FormEvent) {
     event.preventDefault();
@@ -124,6 +129,14 @@ function Rules({ profile }: { profile: DnaProfile }) {
                       className="flex items-center gap-1 rounded-full border border-border px-3 py-1 text-sm"
                     >
                       {item.value}
+                      {learned.has(`${kind}\u0000${item.value}`) ? (
+                        <span
+                          className="text-xs text-muted-foreground"
+                          title="Learned from your edits after you approved it"
+                        >
+                          (learned)
+                        </span>
+                      ) : null}
                       <button
                         type="button"
                         className="ml-1 text-muted-foreground hover:text-destructive"

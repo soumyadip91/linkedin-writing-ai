@@ -18,7 +18,13 @@ export type Draft = Schemas["DraftOut"];
 export type DraftDetail = Schemas["DraftDetailOut"];
 export type DraftVersion = Schemas["DraftVersionOut"];
 export type DraftVersionDetail = Schemas["DraftVersionDetailOut"];
+export type DraftSaveOut = Schemas["DraftSaveOut"];
 export type ContentType = NonNullable<GenerateIn["content_type"]>;
+export type Evaluation = Schemas["EvaluationOut"];
+export type DraftEvaluation = Schemas["DraftEvaluationOut"];
+export type Finding = Schemas["FindingOut"];
+export type FeedbackIn = Schemas["FeedbackIn"];
+export type LearningEvent = Schemas["LearningEventOut"];
 
 type Tone = "neutral" | "info" | "success" | "warning" | "error";
 
@@ -129,7 +135,149 @@ export const STEP_LABELS: Record<string, string> = {
   context: "Assemble context within budget",
   plan: "Angles and structure",
   draft: "Write the draft",
+  critique: "Review the draft",
+  refine: "Improve what the review found",
 };
+
+export const REVISION_STATUS: Record<string, { label: string; tone: Tone; hint: string }> = {
+  ready: { label: "Ready", tone: "success", hint: "No problems that need fixing were found." },
+  revise_recommended: {
+    label: "Revision recommended",
+    tone: "warning",
+    hint: "Worth improving before you publish.",
+  },
+  revise_required: {
+    label: "Revision required",
+    tone: "error",
+    hint: "A blocking problem, such as an unsupported claim, must be fixed before publishing.",
+  },
+};
+
+export const VERDICT: Record<string, { label: string; tone: Tone }> = {
+  pass: { label: "Pass", tone: "success" },
+  needs_work: { label: "Needs work", tone: "warning" },
+  fail: { label: "Fail", tone: "error" },
+  not_assessed: { label: "Not assessed", tone: "neutral" },
+};
+
+export const FINDING_SOURCE_LABELS: Record<string, string> = {
+  rubric: "Editor review",
+  detector: "Automatic check",
+  voice: "Your voice",
+  evidence: "Evidence",
+};
+
+export const VOICE_STATUS: Record<string, { label: string; tone: Tone }> = {
+  no_profile: { label: "No Writing DNA to compare", tone: "neutral" },
+  consistent: { label: "Sounds like you", tone: "success" },
+  consistent_with_minor_deviations: { label: "Mostly sounds like you", tone: "info" },
+  drift: { label: "Drifts from your voice", tone: "warning" },
+};
+
+export const LEARNING_STATUS: Record<string, { label: string; tone: Tone }> = {
+  proposed: { label: "Waiting for you", tone: "info" },
+  applied: { label: "Applied", tone: "success" },
+  approved: { label: "Approved", tone: "success" },
+  rejected: { label: "Rejected", tone: "neutral" },
+  observed: { label: "Observed", tone: "neutral" },
+};
+
+/** Findings that count against the draft, most serious first: blocking, then by severity, then in text order. */
+export function problemFindings(findings: Finding[]): Finding[] {
+  const rank: Record<string, number> = { high: 0, medium: 1, low: 2 };
+  return findings
+    .filter((f) => f.verdict === "fail" || f.verdict === "needs_work")
+    .sort(
+      (a, b) =>
+        Number(b.blocking) - Number(a.blocking) ||
+        (rank[a.severity] ?? 3) - (rank[b.severity] ?? 3) ||
+        (a.span_start ?? Number.MAX_SAFE_INTEGER) - (b.span_start ?? Number.MAX_SAFE_INTEGER),
+    );
+}
+
+/** Rubric criteria in review order, one row each. */
+export function criterionFindings(findings: Finding[]): Finding[] {
+  return findings.filter((f) => f.source === "rubric" && f.type === "criterion");
+}
+
+export type Highlight = { kind: "text"; text: string } | { kind: "mark"; text: string; findings: number[] };
+
+/**
+ * Split `text` into plain runs and highlighted runs for the findings' spans. Overlapping spans merge; each marked
+ * run lists the indexes (into `findings`) of every finding covering it. Spans outside the text are ignored.
+ */
+export function highlightSpans(text: string, findings: Pick<Finding, "span_start" | "span_end">[]): Highlight[] {
+  const cuts = new Set<number>([0, text.length]);
+  const spans: { start: number; end: number; index: number }[] = [];
+  findings.forEach((f, index) => {
+    const start = f.span_start;
+    const end = f.span_end;
+    if (start == null || end == null || start < 0 || end > text.length || end <= start) return;
+    spans.push({ start, end, index });
+    cuts.add(start);
+    cuts.add(end);
+  });
+  const points = [...cuts].sort((a, b) => a - b);
+  const out: Highlight[] = [];
+  for (let i = 0; i < points.length - 1; i += 1) {
+    const a = points[i]!;
+    const b = points[i + 1]!;
+    const covering = spans.filter((s) => s.start <= a && s.end >= b).map((s) => s.index);
+    const piece = text.slice(a, b);
+    const prev = out[out.length - 1];
+    if (covering.length === 0) {
+      if (prev?.kind === "text") prev.text += piece;
+      else out.push({ kind: "text", text: piece });
+    } else {
+      out.push({ kind: "mark", text: piece, findings: covering });
+    }
+  }
+  return out;
+}
+
+export type DiffPart = { kind: "same" | "added" | "removed"; text: string };
+
+/** Word-level diff between two versions (longest common subsequence), for the version comparison view. */
+export function diffWords(before: string, after: string): DiffPart[] {
+  const a = before.split(/(\s+)/).filter((t) => t !== "");
+  const b = after.split(/(\s+)/).filter((t) => t !== "");
+  if (a.length * b.length > 4_000_000) {
+    return [
+      { kind: "removed", text: before },
+      { kind: "added", text: after },
+    ];
+  }
+  const dp: number[][] = Array.from({ length: a.length + 1 }, () => new Array<number>(b.length + 1).fill(0));
+  for (let i = a.length - 1; i >= 0; i -= 1) {
+    for (let j = b.length - 1; j >= 0; j -= 1) {
+      dp[i]![j] = a[i] === b[j] ? dp[i + 1]![j + 1]! + 1 : Math.max(dp[i + 1]![j]!, dp[i]![j + 1]!);
+    }
+  }
+  const out: DiffPart[] = [];
+  const push = (kind: DiffPart["kind"], text: string) => {
+    const prev = out[out.length - 1];
+    if (prev?.kind === kind) prev.text += text;
+    else out.push({ kind, text });
+  };
+  let i = 0;
+  let j = 0;
+  while (i < a.length && j < b.length) {
+    if (a[i] === b[j]) {
+      push("same", a[i]!);
+      i += 1;
+      j += 1;
+    } else if (dp[i + 1]![j]! >= dp[i]![j + 1]!) {
+      push("removed", a[i]!);
+      i += 1;
+    } else {
+      push("added", b[j]!);
+      j += 1;
+    }
+  }
+  while (i < a.length) push("removed", a[i++]!);
+  while (j < b.length) push("added", b[j++]!);
+  return out;
+}
 
 export const SLOT_LABELS: Record<string, string> = {
   system: "Instructions and mode",
@@ -227,6 +375,8 @@ export const contentKeys = {
   versions: (id: string) => ["content", "draft", id, "versions"] as const,
   version: (id: string, vid: string) => ["content", "draft", id, "version", vid] as const,
   provenance: (id: string, vid: string) => ["content", "draft", id, "provenance", vid] as const,
+  evaluation: (id: string, vid: string) => ["content", "draft", id, "evaluation", vid] as const,
+  learning: (status: string) => ["learning", status] as const,
 };
 
 export function useContentStatus() {
@@ -313,6 +463,26 @@ export function useProvenance(id: string, vid: string | null | undefined) {
   });
 }
 
+export function useEvaluation(id: string, vid: string | null | undefined) {
+  return useQuery({
+    queryKey: contentKeys.evaluation(id, vid ?? ""),
+    queryFn: () =>
+      unwrap(
+        api.GET("/api/v1/content/{draft_id}/evaluation", {
+          params: { path: { draft_id: id }, query: { version_id: vid! } },
+        }),
+      ),
+    enabled: Boolean(vid),
+  });
+}
+
+export function useLearningEvents(status?: "proposed" | "applied" | "rejected") {
+  return useQuery({
+    queryKey: contentKeys.learning(status ?? "all"),
+    queryFn: () => unwrap(api.GET("/api/v1/learning", { params: { query: status ? { status } : {} } })),
+  });
+}
+
 function useInvalidate() {
   const qc = useQueryClient();
   return () => qc.invalidateQueries({ queryKey: contentKeys.all });
@@ -378,6 +548,40 @@ export function useSaveVersion(draftId: string) {
     mutationFn: (body: Schemas["DraftSaveIn"]) =>
       unwrap(api.POST("/api/v1/content/{draft_id}/versions", { params: { path: { draft_id: draftId } }, body })),
     onSuccess: invalidate,
+  });
+}
+
+export function useReview(draftId: string) {
+  const invalidate = useInvalidate();
+  return useMutation({
+    mutationFn: (body: Schemas["ReviewIn"]) =>
+      unwrap(api.POST("/api/v1/content/{draft_id}/review", { params: { path: { draft_id: draftId } }, body })),
+    onSuccess: invalidate,
+  });
+}
+
+export function useFeedback(draftId: string) {
+  const invalidate = useInvalidate();
+  return useMutation({
+    mutationFn: (body: FeedbackIn) =>
+      unwrap(api.POST("/api/v1/content/{draft_id}/feedback", { params: { path: { draft_id: draftId } }, body })),
+    onSuccess: invalidate,
+  });
+}
+
+export function useDecideLearning() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, approve }: { id: string; approve: boolean }) =>
+      unwrap(
+        approve
+          ? api.POST("/api/v1/learning/{event_id}/approve", { params: { path: { event_id: id } } })
+          : api.POST("/api/v1/learning/{event_id}/reject", { params: { path: { event_id: id } } }),
+      ),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ["learning"] });
+      void qc.invalidateQueries({ queryKey: ["dna"] });
+    },
   });
 }
 

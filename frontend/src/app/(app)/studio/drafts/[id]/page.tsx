@@ -5,6 +5,7 @@ import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { BudgetTable } from "@/components/studio/budget-table";
+import { ReviewPanel } from "@/components/studio/review-panel";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -23,6 +24,7 @@ import {
   CONTENT_TYPE_LABELS,
   MODE_SOURCE_LABELS,
   STEP_LABELS,
+  diffWords,
   formatUsd,
   splitMarkers,
   stripMarkers,
@@ -36,6 +38,7 @@ import {
   wordCount,
   type ContentType,
   type DraftDetail,
+  type DraftSaveOut,
   type Provenance,
 } from "@/lib/content";
 
@@ -49,13 +52,30 @@ const ORIGIN_LABELS: Record<string, string> = {
 export default function DraftPage() {
   const { id } = useParams<{ id: string }>();
   const draft = useDraft(id);
+  const [lastSave, setLastSave] = useState<DraftSaveOut | null>(null);
   if (draft.isPending) return <p className="text-sm text-muted-foreground">Loading…</p>;
   if (draft.isError) return <Alert tone="error">{errorMessage(draft.error)}</Alert>;
-  // Remount the editor whenever the current version changes (save, restore), so it starts from that text.
-  return <DraftView key={draft.data.current_version?.id ?? "none"} draft={draft.data} />;
+  // Remount the editor whenever the current version changes (save, restore), so it starts from that text. The
+  // result of the last save is kept here, above the remount, so its notices survive it.
+  return (
+    <DraftView
+      key={draft.data.current_version?.id ?? "none"}
+      draft={draft.data}
+      lastSave={lastSave}
+      onSaved={setLastSave}
+    />
+  );
 }
 
-function DraftView({ draft }: { draft: DraftDetail }) {
+function DraftView({
+  draft,
+  lastSave,
+  onSaved,
+}: {
+  draft: DraftDetail;
+  lastSave: DraftSaveOut | null;
+  onSaved: (out: DraftSaveOut) => void;
+}) {
   const router = useRouter();
   const current = draft.current_version;
   const [text, setText] = useState(current?.text ?? "");
@@ -66,6 +86,8 @@ function DraftView({ draft }: { draft: DraftDetail }) {
   const update = useUpdateDraft(draft.id);
   const dirty = text !== (current?.text ?? "");
   const conflict = save.error instanceof ApiError && save.error.code === "version_conflict";
+  // Notices from the save that produced the version on screen.
+  const saved = lastSave && lastSave.version.id === current?.id ? lastSave : null;
 
   async function copyForLinkedIn() {
     await navigator.clipboard.writeText(stripMarkers(text).trim());
@@ -145,7 +167,13 @@ function DraftView({ draft }: { draft: DraftDetail }) {
             <Button
               disabled={!dirty || !current || save.isPending || !text.trim()}
               onClick={() =>
-                current && save.mutate({ text, base_version_id: current.id, note: note || null })
+                current &&
+                // mutateAsync, not a per-call onSuccess: the save remounts this view (new current version), and
+                // React Query skips per-call callbacks of an unmounted observer. Errors show through `save.error`.
+                save
+                  .mutateAsync({ text, base_version_id: current.id, note: note || null })
+                  .then(onSaved)
+                  .catch(() => undefined)
               }
             >
               {save.isPending ? "Saving…" : "Save as new version"}
@@ -164,14 +192,27 @@ function DraftView({ draft }: { draft: DraftDetail }) {
           ) : save.isError ? (
             <Alert tone="error">{errorMessage(save.error)}</Alert>
           ) : null}
-          {save.data?.unreferenced_markers.length ? (
+          {saved?.unreferenced_markers.length ? (
             <Alert tone="warning">
-              These markers have no source and were left as plain text: {save.data.unreferenced_markers.join(", ")}.
+              These markers have no source and were left as plain text: {saved.unreferenced_markers.join(", ")}.
+            </Alert>
+          ) : null}
+          {saved?.learning_proposals?.length ? (
+            <Alert tone="info">
+              Your edits keep making the same change ({(saved.learning_proposals ?? []).map((p) => p.title).join(" ")}).{" "}
+              <Link href="/dna/learning" className="underline">
+                Review the suggested preference
+              </Link>
+              . Nothing changes in your Writing DNA unless you approve it.
             </Alert>
           ) : null}
           {update.isError ? <Alert tone="error">{errorMessage(update.error)}</Alert> : null}
         </CardContent>
       </Card>
+
+      {current ? (
+        <ReviewPanel draftId={draft.id} versionId={current.id} versionText={current.text} isCurrent />
+      ) : null}
 
       {current ? <ProvenancePanel draftId={draft.id} versionId={viewing ?? current.id} /> : null}
       <Versions draft={draft} viewing={viewing} onView={setViewing} />
@@ -218,6 +259,11 @@ function Versions({
   const versions = useVersions(draft.id);
   const version = useVersion(draft.id, viewing);
   const restore = useRestoreVersion(draft.id);
+  const [comparing, setComparing] = useState<string | null>(null);
+  const compared = (versions.data ?? []).find((v) => v.id === comparing);
+  const parentId = compared?.parent_version_id ?? null;
+  const left = useVersion(draft.id, comparing ? parentId : null);
+  const right = useVersion(draft.id, comparing);
   return (
     <Card>
       <CardHeader>
@@ -241,6 +287,15 @@ function Versions({
                   <Button size="sm" variant="ghost" onClick={() => onView(viewing === v.id ? null : v.id)}>
                     {viewing === v.id ? "Hide" : "View"}
                   </Button>
+                  {v.parent_version_id ? (
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      onClick={() => setComparing(comparing === v.id ? null : v.id)}
+                    >
+                      {comparing === v.id ? "Hide changes" : "Changes"}
+                    </Button>
+                  ) : null}
                   {!isCurrent ? (
                     <Button
                       size="sm"
@@ -256,6 +311,30 @@ function Versions({
             );
           })}
         </ul>
+        {comparing && left.data && right.data ? (
+          <div className="rounded-md border border-border p-4">
+            <p className="mb-2 text-xs text-muted-foreground">
+              Changes from version {left.data.version_number} to version {right.data.version_number}:{" "}
+              <span className="rounded bg-emerald-100 px-1">added</span>{" "}
+              <span className="rounded bg-destructive/15 px-1 line-through">removed</span>
+            </p>
+            <p className="whitespace-pre-wrap text-sm leading-relaxed">
+              {diffWords(left.data.text, right.data.text).map((part, i) =>
+                part.kind === "same" ? (
+                  <span key={i}>{part.text}</span>
+                ) : part.kind === "added" ? (
+                  <ins key={i} className="rounded bg-emerald-100 no-underline">
+                    {part.text}
+                  </ins>
+                ) : (
+                  <del key={i} className="rounded bg-destructive/15">
+                    {part.text}
+                  </del>
+                ),
+              )}
+            </p>
+          </div>
+        ) : null}
         {viewing && version.data ? (
           <div className="rounded-md border border-border bg-muted/40 p-4">
             <p className="mb-2 text-xs text-muted-foreground">
@@ -263,6 +342,14 @@ function Versions({
             </p>
             <MarkedText text={version.data.text} />
           </div>
+        ) : null}
+        {viewing && version.data && viewing !== draft.current_version?.id ? (
+          <ReviewPanel
+            draftId={draft.id}
+            versionId={viewing}
+            versionText={version.data.text}
+            isCurrent={false}
+          />
         ) : null}
       </CardContent>
     </Card>

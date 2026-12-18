@@ -2,14 +2,18 @@ import { describe, expect, it } from "vitest";
 
 import {
   budgetRows,
+  diffWords,
   formatUsd,
+  highlightSpans,
   isRunActive,
   mergeStream,
+  problemFindings,
   runAngles,
   splitMarkers,
   stripMarkers,
   wordCount,
   type BudgetReport,
+  type Finding,
 } from "./content";
 
 describe("splitMarkers", () => {
@@ -107,5 +111,62 @@ describe("budgetRows", () => {
       { slot: "mystery", label: "mystery", used: 0, budget: 10, included: 0, dropped: 0 },
     ]);
     expect(budgetRows(null)).toEqual([]);
+  });
+});
+
+describe("review helpers", () => {
+  const finding = (over: Partial<Finding>): Finding => ({
+    id: Math.random().toString(36),
+    ordinal: 0,
+    source: "detector",
+    type: "ai_cliche",
+    criterion_key: null,
+    verdict: "needs_work",
+    severity: "medium",
+    blocking: false,
+    span_start: null,
+    span_end: null,
+    excerpt: null,
+    explanation: "x",
+    direction: null,
+    data: {},
+    resolved_in_version_id: null,
+    user_response: null,
+    ...over,
+  });
+
+  it("orders problems blocking first, then by severity and position, and drops passes", () => {
+    const list = [
+      finding({ id: "low", severity: "low", span_start: 1 }),
+      finding({ id: "pass", verdict: "pass" }),
+      finding({ id: "block", blocking: true, severity: "high", span_start: 50 }),
+      finding({ id: "medium-late", span_start: 40 }),
+      finding({ id: "medium-early", span_start: 5 }),
+      finding({ id: "unassessed", verdict: "not_assessed" }),
+    ];
+    expect(problemFindings(list).map((f) => f.id)).toEqual(["block", "medium-early", "medium-late", "low"]);
+  });
+
+  it("highlights spans, merges overlaps and ignores spans outside the text", () => {
+    const text = "Here's the thing: people trust people.";
+    const parts = highlightSpans(text, [
+      { span_start: 0, span_end: 16 },
+      { span_start: 7, span_end: 24 },
+      { span_start: 30, span_end: 999 },
+    ]);
+    expect(parts.map((p) => p.text).join("")).toBe(text);
+    expect(parts).toEqual([
+      { kind: "mark", text: "Here's ", findings: [0] },
+      { kind: "mark", text: "the thing", findings: [0, 1] },
+      { kind: "mark", text: ": people", findings: [1] },
+      { kind: "text", text: " trust people." },
+    ]);
+  });
+
+  it("diffs versions word by word", () => {
+    const parts = diffWords("Here's the thing: people trust people.", "People trust people.");
+    expect(parts.filter((p) => p.kind === "removed").map((p) => p.text).join("")).toContain("Here's the thing:");
+    expect(parts.filter((p) => p.kind !== "removed").map((p) => p.text).join("")).toBe("People trust people.");
+    expect(diffWords("same text", "same text")).toEqual([{ kind: "same", text: "same text" }]);
   });
 });

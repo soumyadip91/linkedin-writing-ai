@@ -9,6 +9,7 @@ const TABS = [
   { href: "/dna", label: "Profile" },
   { href: "/dna/samples", label: "Samples" },
   { href: "/dna/versions", label: "Versions" },
+  { href: "/dna/learning", label: "Learning" },
   { href: "/dna/settings", label: "Rules, test and data" },
 ];
 

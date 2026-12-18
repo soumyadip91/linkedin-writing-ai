@@ -28,6 +28,7 @@ const TRIGGER_LABELS: Record<string, string> = {
   initial: "First analysis",
   reanalysis: "Analysed again",
   manual: "Analysed again",
+  learning: "Learned from your edits (approved)",
 };
 
 export default function DnaVersionsPage() {

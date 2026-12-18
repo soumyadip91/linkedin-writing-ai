@@ -7,7 +7,7 @@ from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 from typing import Any
 
-from sqlalchemy import func, select, update
+from sqlalchemy import and_, func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.ai.metering import worst_case_cost
@@ -18,6 +18,7 @@ from app.domain.generation import budget as budget_mod
 from app.domain.generation import citations
 from app.domain.jobs.service import create_job, request_cancel
 from app.domain.research import service as research_service
+from app.domain.resources.search import permission_predicates
 from app.models import BackgroundJob
 from app.models.content import (
     ACTIVE_RUN_STATUSES,
@@ -61,7 +62,7 @@ async def usage(session: AsyncSession, workspace_id: uuid.UUID) -> tuple[int, in
         .select_from(GenerationRun)
         .where(
             GenerationRun.workspace_id == workspace_id,
-            GenerationRun.kind == "generate",
+            # Every run that calls a model counts: generation, refinement and review alike.
             GenerationRun.created_at >= month_start(),
         )
     )
@@ -92,8 +93,9 @@ async def check_quotas(session: AsyncSession, workspace_id: uuid.UUID) -> int:
     return s.generation_max_runs_per_month - used
 
 
-def estimate_cost(content_type: str) -> tuple[Decimal, Decimal]:
-    """(typical, worst case) model cost of one run in USD, from the configured price table.
+def estimate_cost(content_type: str, refinement_cycles: int = 1) -> tuple[Decimal, Decimal]:
+    """(typical, worst case) model cost of one run in USD, from the configured price table, including the critique
+    and up to `refinement_cycles` refinement rounds.
 
     Typical assumes the input target and usual output sizes; worst case assumes the input ceiling and every call
     using its full output allowance. Research and embeddings are billed separately and are not included.
@@ -113,6 +115,26 @@ def estimate_cost(content_type: str) -> tuple[Decimal, Decimal]:
         + worst_case_cost(plan.model, ceiling, plan.max_tokens)
         + worst_case_cost(draft.model, ceiling + plan.max_tokens, draft.max_tokens)
     )
+    review_typical, review_worst = estimate_review_cost(
+        content_type, refine=refinement_cycles > 0, cycles=refinement_cycles
+    )
+    return (typical + review_typical).quantize(Decimal("0.0001")), (worst + review_worst).quantize(Decimal("0.0001"))
+
+
+def estimate_review_cost(content_type: str, *, refine: bool, cycles: int) -> tuple[Decimal, Decimal]:
+    """(typical, worst case) cost of a critique, plus `cycles` rounds of refine + re-critique when refining."""
+    factor = 2 if content_type in budget_mod.LONG_FORM else 1
+    critic, refiner = task_config("critique"), task_config("refine")
+    draft_in = _TYPICAL_OUTPUT["draft_long" if factor == 2 else "draft_short"]
+    critic_in = 2500 * factor + draft_in
+    one_critique = worst_case_cost(critic.model, critic_in, 1200)
+    one_critique_worst = worst_case_cost(critic.model, critic_in * 2, critic.max_tokens)
+    one_refine = worst_case_cost(refiner.model, critic_in, 800)
+    one_refine_worst = worst_case_cost(refiner.model, critic_in * 2, refiner.max_tokens)
+    rounds = cycles if refine else 0
+    typical = one_critique + rounds * (one_refine + one_critique)
+    # A refine round can retry once under the stricter instruction.
+    worst = one_critique_worst + rounds * (2 * one_refine_worst + one_critique_worst)
     return typical.quantize(Decimal("0.0001")), worst.quantize(Decimal("0.0001"))
 
 
@@ -177,7 +199,7 @@ async def start_run(
                 "That research session has not completed, so its claims cannot be used yet.",
                 code="research_not_completed",
             )
-    typical, _worst = estimate_cost(request["content_type"])
+    typical, _worst = estimate_cost(request["content_type"], int(request.get("max_refinement_cycles", 1)))
     run = GenerationRun(
         workspace_id=workspace_id,
         created_by=user_id,
@@ -213,6 +235,56 @@ async def start_run(
         jobs.append(await _new_job(session, run))
     await session.flush()
     return run, jobs, remaining - 1
+
+
+async def start_review(
+    session: AsyncSession,
+    workspace_id: uuid.UUID,
+    user_id: uuid.UUID,
+    draft: GeneratedDraft,
+    version: DraftVersion,
+    *,
+    refine: bool,
+    max_refinement_cycles: int,
+) -> tuple[GenerationRun, JobRef, int]:
+    """Queue a review (`evaluate_only`) or an improvement (`refine`) of one version of an existing draft."""
+    remaining = await check_quotas(session, workspace_id)
+    active = await session.scalar(
+        select(func.count())
+        .select_from(GenerationRun)
+        .where(GenerationRun.draft_id == draft.id, GenerationRun.status.in_(ACTIVE_RUN_STATUSES))
+    )
+    if active:
+        raise Conflict("This draft is already being written or reviewed.", code="draft_busy")
+    kind = "refine" if refine else "evaluate_only"
+    mode_id = (
+        await session.scalar(select(WritingMode.id).where(WritingMode.slug == draft.mode_slug))
+        if draft.mode_slug
+        else None
+    )
+    typical, _worst = estimate_review_cost(draft.content_type, refine=refine, cycles=max_refinement_cycles)
+    run = GenerationRun(
+        workspace_id=workspace_id,
+        created_by=user_id,
+        project_id=draft.project_id,
+        kind=kind,
+        mode_id=mode_id,
+        mode_slug=draft.mode_slug,
+        content_type=draft.content_type,
+        draft_id=draft.id,
+        request={
+            "topic": draft.title,
+            "version_id": str(version.id),
+            "max_refinement_cycles": max_refinement_cycles if refine else 0,
+        },
+        status="queued",
+        stage_message="Waiting to start",
+        estimated_cost_usd=typical,
+    )
+    session.add(run)
+    await session.flush()
+    job = await _new_job(session, run)
+    return run, job, remaining - 1
 
 
 def _jsonable(value: Any) -> Any:
@@ -532,11 +604,29 @@ async def provenance(session: AsyncSession, draft: GeneratedDraft, version: Draf
             }
         )
 
+    # A passage is shown only while its resource still exists and may still be used for drafting in the scope the
+    # run had (its explicit selection, collection and project): revoking permission hides the excerpt too.
+    req = dict(run.request or {}) if run else {}
+    explicit = _uuid_list(req.get("resource_ids"))
+    collections = _uuid_list([req["collection_id"]]) if req.get("collection_id") else []
+    collection = collections[0] if collections else None
     resources = []
     res_rows = (
         await session.execute(
             select(ResourceGenerationReference, Resource, ResourceSegment)
-            .outerjoin(Resource, Resource.id == ResourceGenerationReference.resource_id)
+            .select_from(ResourceGenerationReference)
+            .outerjoin(
+                Resource,
+                and_(
+                    Resource.id == ResourceGenerationReference.resource_id,
+                    *permission_predicates(
+                        "generation_context",
+                        explicit_resource_ids=explicit,
+                        collection_id=collection,
+                        project_id=run.project_id if run else draft.project_id,
+                    ),
+                ),
+            )
             .outerjoin(ResourceSegment, ResourceSegment.id == ResourceGenerationReference.segment_id)
             .where(ResourceGenerationReference.draft_version_id == version.id)
             .order_by(ResourceGenerationReference.marker)
@@ -599,6 +689,16 @@ async def provenance(session: AsyncSession, draft: GeneratedDraft, version: Draf
         "research_claims": claims,
         "resources": resources,
     }
+
+
+def _uuid_list(values: Any) -> list[uuid.UUID]:
+    out = []
+    for value in values or []:
+        try:
+            out.append(uuid.UUID(str(value)))
+        except ValueError:
+            continue
+    return out
 
 
 async def soft_delete_draft(session: AsyncSession, draft: GeneratedDraft) -> None:
