@@ -9,6 +9,7 @@ description = "Local development and test fixtures"
 paths = [
   '''^backend/tests/''',
   '''^frontend/src/.*\.test\.tsx?$''',
+  '''^frontend/e2e/''',
   '''(^|/)\.env\.example$''',
   '''^frontend/pnpm-lock\.yaml$''',
   '''^backend/uv\.lock$''',
