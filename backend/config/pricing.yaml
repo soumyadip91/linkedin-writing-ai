@@ -1,0 +1,12 @@
+# USD per million tokens. Checked 2026-12-15 against provider pricing pages (see docs/COSTS.md).
+# Bump `version` whenever prices change; every ai_usage row records the version used.
+version: "2026-12-15"
+models:
+  claude-opus-5-5:   { input: 4.00, output: 20.00, cache_read: 0.20, cache_write_5m: 5.00 }
+  claude-sonnet-5-5: { input: 2.00, output: 10.00, cache_read: 0.10, cache_write_5m: 2.50 }
+  claude-haiku-5-5:  { input: 0.10, output: 0.50,  cache_read: 0.01, cache_write_5m: 0.125 }
+  voyage-4:          { input: 0.06, output: 0.00 }
+  rerank-3:          { input: 0.05, output: 0.00 }
+search:
+  tavily_basic: 0.008
+  anthropic_web_search: 0.010

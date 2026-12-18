@@ -2,7 +2,7 @@
 
 > An AI writing platform that learns how you think, researches what matters, and writes in your voice.
 
-**Project status:** Phase 0 (product and technical planning) complete; awaiting owner approval before Phase 1. No application code exists yet.
+**Project status:** Phase 1 (Foundation) implemented: accounts and authentication, personal workspaces with database-enforced tenant isolation, durable background jobs, the AI model registry with cost metering, and the web app shell. Writing features start in Phase 2. See [docs/phase-reports/phase-1.md](docs/phase-reports/phase-1.md).
 
 ## Documentation
 
@@ -22,10 +22,64 @@ Start with [docs/BLUEPRINT.md](docs/BLUEPRINT.md), which maps every planning sec
 | [ROADMAP.md](docs/ROADMAP.md) | Phases, dependencies, estimates, milestones |
 | [DECISIONS.md](docs/DECISIONS.md) | Decisions that need approval |
 
-## Planned stack
+## Stack
 
 Next.js · React · TypeScript · Tailwind CSS · shadcn/ui · Tiptap — Python · FastAPI · Pydantic · SQLAlchemy · Alembic · Celery — PostgreSQL + pgvector · Redis · S3-compatible storage — Docker.
 
 ## Getting started
 
-Setup instructions (clone, install, configure, start infrastructure, migrate, run backend and frontend, run tests) will be added in Phase 1 when the code exists. The planned workflow is described in [docs/DEVELOPMENT.md §2](docs/DEVELOPMENT.md).
+### Prerequisites
+
+Docker (for PostgreSQL with pgvector, Redis and Mailpit), Python 3.13 with [uv](https://docs.astral.sh/uv/), Node.js 22 with pnpm 10.
+
+### 1. Start the infrastructure
+
+```bash
+docker compose up -d          # PostgreSQL 16 + pgvector, Redis 7, Mailpit (mail UI at http://localhost:8025)
+```
+
+The database init script creates a dedicated application role, `writing_ai`, that is **not** a superuser. This matters: superusers bypass row-level security, so the app must never connect as one. `/api/v1/health/ready` reports it if it does.
+
+### 2. Backend (FastAPI)
+
+```bash
+cd backend
+cp .env.example .env          # local values only; never commit .env
+uv sync
+uv run alembic upgrade head
+uv run uvicorn app.main:app --reload --port 8000                     # API, docs at http://localhost:8000/api/docs
+uv run celery -A app.workers.tasks worker -Q ingest,fetch,ai,research,maintenance --loglevel=INFO
+uv run celery -A app.workers.tasks beat --loglevel=INFO              # job sweeper and nightly clean-up
+```
+
+AI features are optional in Phase 1. Without `ANTHROPIC_API_KEY`, `/api/v1/health/ready` lists text generation under `degraded_features` and nothing pretends to work.
+
+### 3. Frontend (Next.js)
+
+```bash
+cd frontend
+cp .env.example .env.local    # API_ORIGIN, where /api/* is proxied
+pnpm install
+pnpm dev                      # http://localhost:3000
+```
+
+The browser only talks to the web origin; Next.js proxies `/api/*` to FastAPI, so auth cookies are first-party.
+
+### 4. Tests and checks
+
+```bash
+cd backend
+uv run pytest                 # needs PostgreSQL and Redis; uses the writing_ai_test database and Redis db 15
+uv run ruff check . && uv run mypy app
+
+cd ../frontend
+pnpm test && pnpm lint && pnpm typecheck && pnpm build
+```
+
+When the API changes, regenerate the typed client: `uv run python -m app.scripts.export_openapi ../frontend/openapi.json` in `backend`, then `pnpm api:types` in `frontend`. CI fails if either is stale.
+
+### Full stack in containers
+
+```bash
+docker compose --profile full up --build   # migrate, api, worker, beat and web as well
+```

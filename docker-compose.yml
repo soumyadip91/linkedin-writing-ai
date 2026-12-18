@@ -1,0 +1,87 @@
+# Local development stack.
+#   docker compose up -d                 -> PostgreSQL (pgvector), Redis, Mailpit
+#   docker compose --profile full up -d  -> also the API, worker, scheduler and web app
+name: writing-intelligence
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_PASSWORD: postgres  # local superuser, used only by init.sql; the app connects as writing_ai
+    ports: ["127.0.0.1:5432:5432"]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./infrastructure/docker/postgres/init.sql:/docker-entrypoint-initdb.d/00-init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    ports: ["127.0.0.1:6379:6379"]
+    volumes: [redisdata:/data]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 20
+
+  mailpit:
+    image: axllent/mailpit:latest
+    ports: ["127.0.0.1:1025:1025", "127.0.0.1:8025:8025"]
+
+  migrate:
+    profiles: ["full"]
+    build: ./backend
+    env_file: ./backend/.env
+    environment: &backend-env
+      DATABASE_URL: postgresql+asyncpg://writing_ai:writing_ai@postgres:5432/writing_ai
+      REDIS_URL: redis://redis:6379/0
+      SMTP_HOST: mailpit
+    command: ["alembic", "upgrade", "head"]
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  api:
+    profiles: ["full"]
+    build: ./backend
+    env_file: ./backend/.env
+    environment: *backend-env
+    ports: ["127.0.0.1:8000:8000"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+
+  worker:
+    profiles: ["full"]
+    build: ./backend
+    env_file: ./backend/.env
+    environment: *backend-env
+    command: ["celery", "-A", "app.workers.tasks", "worker", "-Q", "ingest,fetch,ai,research,maintenance", "--loglevel=INFO"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+
+  beat:
+    profiles: ["full"]
+    build: ./backend
+    env_file: ./backend/.env
+    environment: *backend-env
+    command: ["celery", "-A", "app.workers.tasks", "beat", "--loglevel=INFO", "--schedule=/tmp/celerybeat-schedule"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+
+  web:
+    profiles: ["full"]
+    build:
+      context: ./frontend
+      args:
+        API_ORIGIN: http://api:8000
+    ports: ["127.0.0.1:3000:3000"]
+    depends_on: [api]
+
+volumes:
+  pgdata:
+  redisdata:

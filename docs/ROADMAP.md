@@ -23,7 +23,7 @@
 
 | Phase | Scope (MVP depth) | Depends on | Estimate | Exit criteria |
 |---|---|---|---|---|
-| **0. Planning** | This blueprint | — | Done (pending approval) | Owner approves decisions D-01…D-16 |
+| **0. Planning** | This blueprint | — | Done (approved 15 Dec 2026) | Owner approves decisions D-01…D-16 |
 | **1. Foundation** | Repo, Docker Compose, CI, backend skeleton (config, logging, errors, health), DB + Alembic + RLS framework, auth (register, verify, login, refresh rotation, logout, reset), RBAC, workspaces, jobs framework (Celery, outbox, SSE), provider abstraction + metering skeleton, frontend shell (design tokens, layout, nav, auth pages), generated API client | 0 | 2.5–3.5 wks | App starts with one command; auth flows E2E; tenant-isolation and RLS tests pass; CI green; jobs survive worker restart |
 | **2. Resources** | Upload, URL import via fetcher (SSRF suite), notes, parsers, cleaning, classification, metadata, segmentation, embeddings, hybrid search, permissions, collections/categories/tags, processing status, usage history scaffold, Resources UI | 1 | 3–4 wks | Workflow B (without generation): PDF + URL ingested, classified, searchable; permission filters proven; failure states visible; retrieval golden set baseline recorded |
 | **3. Writing DNA** | Samples (upload/paste), authorship, quote masking, stylometry, per-sample + synthesis analysis, evidence validation, classification, versions, overrides, preferences, test, export, delete, DNA UI | 1, 2 (shared ingestion + embeddings) | 3–4 wks | Workflow A (without generation-time application): profile persistent, inspectable, correctable, versioned; evidence validity 100%; design-partner feedback on observation accuracy |
