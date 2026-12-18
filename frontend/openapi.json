@@ -1,6 +1,146 @@
 {
   "components": {
     "schemas": {
+      "AnalysisOut": {
+        "properties": {
+          "error_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Code"
+          },
+          "error_message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Message"
+          },
+          "job_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Job Id"
+          },
+          "last_analyzed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Analyzed At"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          },
+          "progress_pct": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Progress Pct"
+          },
+          "state": {
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "state",
+          "job_id",
+          "progress_pct",
+          "message",
+          "error_code",
+          "error_message",
+          "last_analyzed_at"
+        ],
+        "title": "AnalysisOut",
+        "type": "object"
+      },
+      "Body_upload_documents_api_v1_documents_upload_post": {
+        "properties": {
+          "authorship": {
+            "default": "me",
+            "enum": [
+              "me",
+              "co_written",
+              "ai_assisted"
+            ],
+            "title": "Authorship",
+            "type": "string"
+          },
+          "content_type": {
+            "default": "linkedin_post",
+            "enum": [
+              "linkedin_post",
+              "linkedin_article",
+              "newsletter",
+              "blog_post",
+              "email",
+              "other"
+            ],
+            "title": "Content Type",
+            "type": "string"
+          },
+          "files": {
+            "items": {
+              "contentMediaType": "application/octet-stream",
+              "format": "binary",
+              "type": "string"
+            },
+            "title": "Files",
+            "type": "array"
+          },
+          "topic": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Topic"
+          }
+        },
+        "required": [
+          "files"
+        ],
+        "title": "Body_upload_documents_api_v1_documents_upload_post",
+        "type": "object"
+      },
       "Body_upload_resource_api_v1_resources_upload_post": {
         "properties": {
           "category_id": {
@@ -98,6 +238,40 @@
           "file"
         ],
         "title": "Body_upload_resource_api_v1_resources_upload_post",
+        "type": "object"
+      },
+      "BriefOut": {
+        "properties": {
+          "applied_keys": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Applied Keys",
+            "type": "array"
+          },
+          "omitted_keys": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Omitted Keys",
+            "type": "array"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "token_estimate": {
+            "title": "Token Estimate",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "text",
+          "token_estimate",
+          "applied_keys",
+          "omitted_keys"
+        ],
+        "title": "BriefOut",
         "type": "object"
       },
       "CategoryIn": {
@@ -341,6 +515,83 @@
         "title": "CollectionUpdate",
         "type": "object"
       },
+      "CompareOut": {
+        "properties": {
+          "from_version": {
+            "title": "From Version",
+            "type": "integer"
+          },
+          "observations_added": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Observations Added",
+            "type": "array"
+          },
+          "observations_changed": {
+            "items": {
+              "$ref": "#/components/schemas/ObservationChange"
+            },
+            "title": "Observations Changed",
+            "type": "array"
+          },
+          "observations_removed": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Observations Removed",
+            "type": "array"
+          },
+          "samples_added": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Samples Added",
+            "type": "array"
+          },
+          "samples_removed": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Samples Removed",
+            "type": "array"
+          },
+          "status": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Status",
+            "type": "object"
+          },
+          "stylometry_changed": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Stylometry Changed",
+            "type": "array"
+          },
+          "to_version": {
+            "title": "To Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "from_version",
+          "to_version",
+          "status",
+          "samples_added",
+          "samples_removed",
+          "observations_added",
+          "observations_removed",
+          "observations_changed",
+          "stylometry_changed"
+        ],
+        "title": "CompareOut",
+        "type": "object"
+      },
       "CsrfResponse": {
         "properties": {
           "csrf_token": {
@@ -352,6 +603,352 @@
           "csrf_token"
         ],
         "title": "CsrfResponse",
+        "type": "object"
+      },
+      "DeleteAllIn": {
+        "properties": {
+          "password": {
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Password",
+            "type": "string"
+          }
+        },
+        "required": [
+          "password"
+        ],
+        "title": "DeleteAllIn",
+        "type": "object"
+      },
+      "DnaPreferenceIn": {
+        "properties": {
+          "kind": {
+            "enum": [
+              "banned_phrase",
+              "formatting_rule",
+              "preference",
+              "content_rule"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "value": {
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "value"
+        ],
+        "title": "DnaPreferenceIn",
+        "type": "object"
+      },
+      "DnaPreferenceOut": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "value",
+          "source"
+        ],
+        "title": "DnaPreferenceOut",
+        "type": "object"
+      },
+      "DnaProfileOut": {
+        "properties": {
+          "analysis": {
+            "$ref": "#/components/schemas/AnalysisOut"
+          },
+          "brief": {
+            "$ref": "#/components/schemas/BriefOut"
+          },
+          "observations": {
+            "items": {
+              "$ref": "#/components/schemas/ObservationOut"
+            },
+            "title": "Observations",
+            "type": "array"
+          },
+          "positions": {
+            "items": {
+              "$ref": "#/components/schemas/PositionOut"
+            },
+            "title": "Positions",
+            "type": "array"
+          },
+          "preferences": {
+            "items": {
+              "$ref": "#/components/schemas/DnaPreferenceOut"
+            },
+            "title": "Preferences",
+            "type": "array"
+          },
+          "quality": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quality"
+          },
+          "sample_stats": {
+            "$ref": "#/components/schemas/SampleStatsOut"
+          },
+          "single_content_type": {
+            "title": "Single Content Type",
+            "type": "boolean"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "use_past_positions": {
+            "title": "Use Past Positions",
+            "type": "boolean"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VersionSummary"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "status",
+          "sample_stats",
+          "analysis",
+          "version",
+          "quality",
+          "observations",
+          "preferences",
+          "single_content_type",
+          "use_past_positions",
+          "positions",
+          "brief"
+        ],
+        "title": "DnaProfileOut",
+        "type": "object"
+      },
+      "DnaProfileUpdate": {
+        "properties": {
+          "preferences": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/DnaPreferenceIn"
+                },
+                "maxItems": 200,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Preferences"
+          },
+          "single_content_type": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Single Content Type"
+          },
+          "use_past_positions": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Use Past Positions"
+          }
+        },
+        "title": "DnaProfileUpdate",
+        "type": "object"
+      },
+      "DocumentOut": {
+        "properties": {
+          "authorship": {
+            "title": "Authorship",
+            "type": "string"
+          },
+          "content_type": {
+            "title": "Content Type",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "error_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Code"
+          },
+          "error_message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Message"
+          },
+          "filename": {
+            "title": "Filename",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "mime_type": {
+            "title": "Mime Type",
+            "type": "string"
+          },
+          "sample_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "Sample Ids",
+            "type": "array"
+          },
+          "size_bytes": {
+            "title": "Size Bytes",
+            "type": "integer"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "topic": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Topic"
+          }
+        },
+        "required": [
+          "id",
+          "filename",
+          "mime_type",
+          "size_bytes",
+          "content_type",
+          "authorship",
+          "topic",
+          "status",
+          "error_code",
+          "error_message",
+          "sample_ids",
+          "created_at"
+        ],
+        "title": "DocumentOut",
+        "type": "object"
+      },
+      "DocumentRejected": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "filename": {
+            "title": "Filename",
+            "type": "string"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          }
+        },
+        "required": [
+          "filename",
+          "code",
+          "message"
+        ],
+        "title": "DocumentRejected",
+        "type": "object"
+      },
+      "DocumentsCreated": {
+        "properties": {
+          "documents": {
+            "items": {
+              "$ref": "#/components/schemas/DocumentOut"
+            },
+            "title": "Documents",
+            "type": "array"
+          },
+          "job_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "Job Ids",
+            "type": "array"
+          },
+          "rejected": {
+            "items": {
+              "$ref": "#/components/schemas/DocumentRejected"
+            },
+            "title": "Rejected",
+            "type": "array"
+          }
+        },
+        "required": [
+          "documents",
+          "rejected",
+          "job_ids"
+        ],
+        "title": "DocumentsCreated",
         "type": "object"
       },
       "EmailRequest": {
@@ -367,6 +964,95 @@
           "email"
         ],
         "title": "EmailRequest",
+        "type": "object"
+      },
+      "EvidenceOut": {
+        "properties": {
+          "char_end": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Char End"
+          },
+          "char_start": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Char Start"
+          },
+          "example_id": {
+            "title": "Example Id",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "metric": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Metric"
+          },
+          "quote": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quote"
+          },
+          "sample_available": {
+            "default": true,
+            "title": "Sample Available",
+            "type": "boolean"
+          },
+          "sample_title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sample Title"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "required": [
+          "example_id",
+          "kind"
+        ],
+        "title": "EvidenceOut",
         "type": "object"
       },
       "FileOut": {
@@ -572,6 +1258,81 @@
           "semantic_rank"
         ],
         "title": "HitOut",
+        "type": "object"
+      },
+      "ImportResourceIn": {
+        "properties": {
+          "authorship": {
+            "default": "me",
+            "enum": [
+              "me",
+              "co_written",
+              "ai_assisted"
+            ],
+            "title": "Authorship",
+            "type": "string"
+          },
+          "content_type": {
+            "default": "linkedin_post",
+            "enum": [
+              "linkedin_post",
+              "linkedin_article",
+              "newsletter",
+              "blog_post",
+              "email",
+              "other"
+            ],
+            "title": "Content Type",
+            "type": "string"
+          },
+          "resource_id": {
+            "format": "uuid",
+            "title": "Resource Id",
+            "type": "string"
+          },
+          "topic": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Topic"
+          },
+          "written_at": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Written At"
+          }
+        },
+        "required": [
+          "resource_id"
+        ],
+        "title": "ImportResourceIn",
+        "type": "object"
+      },
+      "JobAccepted": {
+        "properties": {
+          "job_id": {
+            "format": "uuid",
+            "title": "Job Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "job_id"
+        ],
+        "title": "JobAccepted",
         "type": "object"
       },
       "JobOut": {
@@ -1028,6 +1789,278 @@
         "title": "NoteIn",
         "type": "object"
       },
+      "ObservationChange": {
+        "properties": {
+          "changes": {
+            "additionalProperties": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Changes",
+            "type": "object"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "layer": {
+            "title": "Layer",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "layer",
+          "changes"
+        ],
+        "title": "ObservationChange",
+        "type": "object"
+      },
+      "ObservationOut": {
+        "properties": {
+          "applied": {
+            "title": "Applied",
+            "type": "boolean"
+          },
+          "applies_to": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Applies To",
+            "type": "array"
+          },
+          "classification": {
+            "title": "Classification",
+            "type": "string"
+          },
+          "confidence": {
+            "title": "Confidence",
+            "type": "string"
+          },
+          "evidence": {
+            "items": {
+              "$ref": "#/components/schemas/EvidenceOut"
+            },
+            "title": "Evidence",
+            "type": "array"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "layer": {
+            "title": "Layer",
+            "type": "string"
+          },
+          "metrics": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Metrics"
+          },
+          "not_applied_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Not Applied Reason"
+          },
+          "observed_statement": {
+            "title": "Observed Statement",
+            "type": "string"
+          },
+          "override": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Override"
+          },
+          "override_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Override Reason"
+          },
+          "sample_count": {
+            "title": "Sample Count",
+            "type": "integer"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "statement": {
+            "title": "Statement",
+            "type": "string"
+          },
+          "support_count": {
+            "title": "Support Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "layer",
+          "key",
+          "statement",
+          "observed_statement",
+          "classification",
+          "confidence",
+          "support_count",
+          "sample_count",
+          "source",
+          "evidence",
+          "metrics",
+          "applies_to",
+          "override",
+          "override_reason",
+          "applied",
+          "not_applied_reason"
+        ],
+        "title": "ObservationOut",
+        "type": "object"
+      },
+      "OptionsOut": {
+        "properties": {
+          "authorship": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Authorship",
+            "type": "array"
+          },
+          "content_types": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Content Types",
+            "type": "array"
+          },
+          "embeddings_configured": {
+            "title": "Embeddings Configured",
+            "type": "boolean"
+          },
+          "layers": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Layers",
+            "type": "array"
+          },
+          "llm_configured": {
+            "title": "Llm Configured",
+            "type": "boolean"
+          },
+          "max_sample_chars": {
+            "title": "Max Sample Chars",
+            "type": "integer"
+          },
+          "preference_kinds": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Preference Kinds",
+            "type": "array"
+          },
+          "thresholds": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Thresholds",
+            "type": "object"
+          },
+          "upload_max_bytes": {
+            "title": "Upload Max Bytes",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "content_types",
+          "authorship",
+          "layers",
+          "preference_kinds",
+          "thresholds",
+          "llm_configured",
+          "embeddings_configured",
+          "max_sample_chars",
+          "upload_max_bytes"
+        ],
+        "title": "OptionsOut",
+        "type": "object"
+      },
+      "OverrideIn": {
+        "properties": {
+          "action": {
+            "anyOf": [
+              {
+                "enum": [
+                  "accept",
+                  "reject",
+                  "edit"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Action"
+          },
+          "edited_statement": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Edited Statement"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          }
+        },
+        "required": [
+          "action"
+        ],
+        "title": "OverrideIn",
+        "type": "object"
+      },
       "PermissionIn": {
         "properties": {
           "allowed_systems": {
@@ -1099,6 +2132,57 @@
           "excluded_systems"
         ],
         "title": "PermissionOut",
+        "type": "object"
+      },
+      "PositionOut": {
+        "properties": {
+          "evidence": {
+            "$ref": "#/components/schemas/EvidenceOut"
+          },
+          "example_id": {
+            "title": "Example Id",
+            "type": "string"
+          },
+          "sample_title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sample Title"
+          },
+          "stance": {
+            "title": "Stance",
+            "type": "string"
+          },
+          "topic": {
+            "title": "Topic",
+            "type": "string"
+          },
+          "written_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Written At"
+          }
+        },
+        "required": [
+          "example_id",
+          "sample_title",
+          "written_at",
+          "topic",
+          "stance",
+          "evidence"
+        ],
+        "title": "PositionOut",
         "type": "object"
       },
       "ProfileOut": {
@@ -1213,6 +2297,29 @@
           }
         },
         "title": "ProfileUpdate",
+        "type": "object"
+      },
+      "QuoteSpan": {
+        "properties": {
+          "end": {
+            "title": "End",
+            "type": "integer"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "start": {
+            "title": "Start",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "start",
+          "end",
+          "kind"
+        ],
+        "title": "QuoteSpan",
         "type": "object"
       },
       "RegisterRequest": {
@@ -1974,6 +3081,622 @@
         "title": "ResourceUpdate",
         "type": "object"
       },
+      "SampleCreated": {
+        "properties": {
+          "job_id": {
+            "format": "uuid",
+            "title": "Job Id",
+            "type": "string"
+          },
+          "sample": {
+            "$ref": "#/components/schemas/SampleDetail"
+          }
+        },
+        "required": [
+          "sample",
+          "job_id"
+        ],
+        "title": "SampleCreated",
+        "type": "object"
+      },
+      "SampleDetail": {
+        "properties": {
+          "authorship": {
+            "title": "Authorship",
+            "type": "string"
+          },
+          "body": {
+            "title": "Body",
+            "type": "string"
+          },
+          "content_type": {
+            "title": "Content Type",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "error_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Code"
+          },
+          "error_message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Message"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "included_in_analysis": {
+            "title": "Included In Analysis",
+            "type": "boolean"
+          },
+          "is_representative": {
+            "title": "Is Representative",
+            "type": "boolean"
+          },
+          "own_word_count": {
+            "title": "Own Word Count",
+            "type": "integer"
+          },
+          "quote_spans": {
+            "items": {
+              "$ref": "#/components/schemas/QuoteSpan"
+            },
+            "title": "Quote Spans",
+            "type": "array"
+          },
+          "quoted_span_count": {
+            "title": "Quoted Span Count",
+            "type": "integer"
+          },
+          "segment_count": {
+            "title": "Segment Count",
+            "type": "integer"
+          },
+          "semantic_indexed": {
+            "title": "Semantic Indexed",
+            "type": "boolean"
+          },
+          "source_resource_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Resource Id"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "topic": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Topic"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "uploaded_document_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Uploaded Document Id"
+          },
+          "word_count": {
+            "title": "Word Count",
+            "type": "integer"
+          },
+          "written_at": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Written At"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "content_type",
+          "topic",
+          "authorship",
+          "written_at",
+          "word_count",
+          "own_word_count",
+          "quoted_span_count",
+          "included_in_analysis",
+          "is_representative",
+          "status",
+          "error_code",
+          "error_message",
+          "uploaded_document_id",
+          "source_resource_id",
+          "semantic_indexed",
+          "created_at",
+          "updated_at",
+          "body",
+          "quote_spans",
+          "segment_count"
+        ],
+        "title": "SampleDetail",
+        "type": "object"
+      },
+      "SampleIn": {
+        "properties": {
+          "authorship": {
+            "default": "me",
+            "enum": [
+              "me",
+              "co_written",
+              "ai_assisted"
+            ],
+            "title": "Authorship",
+            "type": "string"
+          },
+          "body": {
+            "maxLength": 200000,
+            "minLength": 1,
+            "title": "Body",
+            "type": "string"
+          },
+          "content_type": {
+            "default": "linkedin_post",
+            "enum": [
+              "linkedin_post",
+              "linkedin_article",
+              "newsletter",
+              "blog_post",
+              "email",
+              "other"
+            ],
+            "title": "Content Type",
+            "type": "string"
+          },
+          "included_in_analysis": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Included In Analysis"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "topic": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Topic"
+          },
+          "written_at": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Written At"
+          }
+        },
+        "required": [
+          "body"
+        ],
+        "title": "SampleIn",
+        "type": "object"
+      },
+      "SamplePage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/SampleSummary"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "limit": {
+            "title": "Limit",
+            "type": "integer"
+          },
+          "offset": {
+            "title": "Offset",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "limit",
+          "offset"
+        ],
+        "title": "SamplePage",
+        "type": "object"
+      },
+      "SampleStatsOut": {
+        "properties": {
+          "content_types": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Content Types",
+            "type": "array"
+          },
+          "excluded": {
+            "title": "Excluded",
+            "type": "integer"
+          },
+          "next_requirements": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Next Requirements",
+            "type": "array"
+          },
+          "pending": {
+            "title": "Pending",
+            "type": "integer"
+          },
+          "samples": {
+            "title": "Samples",
+            "type": "integer"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "words": {
+            "title": "Words",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "samples",
+          "words",
+          "content_types",
+          "excluded",
+          "pending",
+          "status",
+          "next_requirements"
+        ],
+        "title": "SampleStatsOut",
+        "type": "object"
+      },
+      "SampleSummary": {
+        "properties": {
+          "authorship": {
+            "title": "Authorship",
+            "type": "string"
+          },
+          "content_type": {
+            "title": "Content Type",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "error_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Code"
+          },
+          "error_message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Message"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "included_in_analysis": {
+            "title": "Included In Analysis",
+            "type": "boolean"
+          },
+          "is_representative": {
+            "title": "Is Representative",
+            "type": "boolean"
+          },
+          "own_word_count": {
+            "title": "Own Word Count",
+            "type": "integer"
+          },
+          "quoted_span_count": {
+            "title": "Quoted Span Count",
+            "type": "integer"
+          },
+          "semantic_indexed": {
+            "title": "Semantic Indexed",
+            "type": "boolean"
+          },
+          "source_resource_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Resource Id"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "topic": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Topic"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "uploaded_document_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Uploaded Document Id"
+          },
+          "word_count": {
+            "title": "Word Count",
+            "type": "integer"
+          },
+          "written_at": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Written At"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "content_type",
+          "topic",
+          "authorship",
+          "written_at",
+          "word_count",
+          "own_word_count",
+          "quoted_span_count",
+          "included_in_analysis",
+          "is_representative",
+          "status",
+          "error_code",
+          "error_message",
+          "uploaded_document_id",
+          "source_resource_id",
+          "semantic_indexed",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "SampleSummary",
+        "type": "object"
+      },
+      "SampleUpdate": {
+        "properties": {
+          "authorship": {
+            "anyOf": [
+              {
+                "enum": [
+                  "me",
+                  "co_written",
+                  "ai_assisted"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Authorship"
+          },
+          "body": {
+            "anyOf": [
+              {
+                "maxLength": 200000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Body"
+          },
+          "content_type": {
+            "anyOf": [
+              {
+                "enum": [
+                  "linkedin_post",
+                  "linkedin_article",
+                  "newsletter",
+                  "blog_post",
+                  "email",
+                  "other"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Content Type"
+          },
+          "included_in_analysis": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Included In Analysis"
+          },
+          "is_representative": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Is Representative"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "topic": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Topic"
+          },
+          "written_at": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Written At"
+          }
+        },
+        "title": "SampleUpdate",
+        "type": "object"
+      },
       "SearchFiltersIn": {
         "properties": {
           "category_id": {
@@ -2359,6 +4082,46 @@
         "title": "TagRename",
         "type": "object"
       },
+      "TestIn": {
+        "properties": {
+          "content_type": {
+            "default": "linkedin_post",
+            "enum": [
+              "linkedin_post",
+              "linkedin_article",
+              "newsletter",
+              "blog_post",
+              "email",
+              "other"
+            ],
+            "title": "Content Type",
+            "type": "string"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "topic": {
+            "maxLength": 300,
+            "minLength": 3,
+            "title": "Topic",
+            "type": "string"
+          }
+        },
+        "required": [
+          "topic"
+        ],
+        "title": "TestIn",
+        "type": "object"
+      },
       "TokenRequest": {
         "additionalProperties": false,
         "properties": {
@@ -2634,6 +4397,155 @@
           "type"
         ],
         "title": "ValidationError",
+        "type": "object"
+      },
+      "VersionDetail": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "llm": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Llm"
+          },
+          "model_info": {
+            "additionalProperties": true,
+            "title": "Model Info",
+            "type": "object"
+          },
+          "observation_count": {
+            "title": "Observation Count",
+            "type": "integer"
+          },
+          "observations": {
+            "items": {
+              "$ref": "#/components/schemas/ObservationOut"
+            },
+            "title": "Observations",
+            "type": "array"
+          },
+          "quality": {
+            "additionalProperties": true,
+            "title": "Quality",
+            "type": "object"
+          },
+          "sample_count": {
+            "title": "Sample Count",
+            "type": "integer"
+          },
+          "sample_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "Sample Ids",
+            "type": "array"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "stylometry": {
+            "additionalProperties": true,
+            "title": "Stylometry",
+            "type": "object"
+          },
+          "trigger": {
+            "title": "Trigger",
+            "type": "string"
+          },
+          "version_number": {
+            "title": "Version Number",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "version_number",
+          "status",
+          "trigger",
+          "sample_count",
+          "observation_count",
+          "llm",
+          "created_at",
+          "sample_ids",
+          "model_info",
+          "quality",
+          "stylometry",
+          "observations"
+        ],
+        "title": "VersionDetail",
+        "type": "object"
+      },
+      "VersionSummary": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "llm": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Llm"
+          },
+          "observation_count": {
+            "title": "Observation Count",
+            "type": "integer"
+          },
+          "sample_count": {
+            "title": "Sample Count",
+            "type": "integer"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "trigger": {
+            "title": "Trigger",
+            "type": "string"
+          },
+          "version_number": {
+            "title": "Version Number",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "version_number",
+          "status",
+          "trigger",
+          "sample_count",
+          "observation_count",
+          "llm",
+          "created_at"
+        ],
+        "title": "VersionSummary",
         "type": "object"
       },
       "WorkspaceOut": {
@@ -3161,6 +5073,954 @@
         "summary": "Resend Verification",
         "tags": [
           "auth"
+        ]
+      }
+    },
+    "/api/v1/dna": {
+      "delete": {
+        "description": "Delete every DNA record of the workspace. Requires the account password (re-authentication).",
+        "operationId": "delete_all_dna_api_v1_dna_delete",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeleteAllIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete All Dna",
+        "tags": [
+          "writing-dna"
+        ]
+      }
+    },
+    "/api/v1/dna/analyze": {
+      "post": {
+        "operationId": "analyze_api_v1_dna_analyze_post",
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobAccepted"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Analyze",
+        "tags": [
+          "writing-dna"
+        ]
+      }
+    },
+    "/api/v1/dna/export": {
+      "get": {
+        "operationId": "export_dna_api_v1_dna_export_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "format",
+            "required": false,
+            "schema": {
+              "default": "json",
+              "enum": [
+                "json",
+                "markdown"
+              ],
+              "title": "Format",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Export Dna",
+        "tags": [
+          "writing-dna"
+        ]
+      }
+    },
+    "/api/v1/dna/observations/{key}": {
+      "put": {
+        "operationId": "override_observation_api_v1_dna_observations__key__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OverrideIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObservationOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Override Observation",
+        "tags": [
+          "writing-dna"
+        ]
+      }
+    },
+    "/api/v1/dna/options": {
+      "get": {
+        "operationId": "dna_options_api_v1_dna_options_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OptionsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Dna Options",
+        "tags": [
+          "writing-dna"
+        ]
+      }
+    },
+    "/api/v1/dna/profile": {
+      "get": {
+        "operationId": "get_profile_api_v1_dna_profile_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DnaProfileOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Profile",
+        "tags": [
+          "writing-dna"
+        ]
+      },
+      "put": {
+        "operationId": "update_profile_api_v1_dna_profile_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DnaProfileUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DnaProfileOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Update Profile",
+        "tags": [
+          "writing-dna"
+        ]
+      }
+    },
+    "/api/v1/dna/reanalyze": {
+      "post": {
+        "operationId": "reanalyze_api_v1_dna_reanalyze_post",
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobAccepted"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Reanalyze",
+        "tags": [
+          "writing-dna"
+        ]
+      }
+    },
+    "/api/v1/dna/samples": {
+      "get": {
+        "operationId": "list_samples_api_v1_dna_samples_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 200,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Q"
+            }
+          },
+          {
+            "in": "query",
+            "name": "content_type",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "linkedin_post",
+                    "linkedin_article",
+                    "newsletter",
+                    "blog_post",
+                    "email",
+                    "other"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Content Type"
+            }
+          },
+          {
+            "in": "query",
+            "name": "included",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Included"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "pending",
+                    "processing",
+                    "ready",
+                    "failed"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SamplePage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Samples",
+        "tags": [
+          "writing-dna"
+        ]
+      },
+      "post": {
+        "operationId": "create_sample_api_v1_dna_samples_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SampleIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SampleCreated"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Sample",
+        "tags": [
+          "writing-dna"
+        ]
+      }
+    },
+    "/api/v1/dna/samples/import-resource": {
+      "post": {
+        "description": "Copy a library resource into the DNA corpus. This is the only path from Resources to the profile, and\nit is an explicit user action on a resource the user confirmed as a personal writing sample.",
+        "operationId": "import_resource_sample_api_v1_dna_samples_import_resource_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImportResourceIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SampleCreated"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Import Resource Sample",
+        "tags": [
+          "writing-dna"
+        ]
+      }
+    },
+    "/api/v1/dna/samples/{sample_id}": {
+      "delete": {
+        "description": "Hard delete (segments and embeddings cascade). Existing versions keep the sample id as history and the\nprofile marks the evidence as from a removed sample.",
+        "operationId": "delete_sample_api_v1_dna_samples__sample_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "sample_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Sample Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete Sample",
+        "tags": [
+          "writing-dna"
+        ]
+      },
+      "get": {
+        "operationId": "get_sample_api_v1_dna_samples__sample_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "sample_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Sample Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SampleDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Sample",
+        "tags": [
+          "writing-dna"
+        ]
+      },
+      "patch": {
+        "operationId": "update_sample_api_v1_dna_samples__sample_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "sample_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Sample Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SampleUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SampleDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Update Sample",
+        "tags": [
+          "writing-dna"
+        ]
+      }
+    },
+    "/api/v1/dna/samples/{sample_id}/reprocess": {
+      "post": {
+        "operationId": "reprocess_sample_api_v1_dna_samples__sample_id__reprocess_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "sample_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Sample Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobAccepted"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Reprocess Sample",
+        "tags": [
+          "writing-dna"
+        ]
+      }
+    },
+    "/api/v1/dna/test": {
+      "post": {
+        "operationId": "request_profile_test_api_v1_dna_test_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TestIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobAccepted"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Request Profile Test",
+        "tags": [
+          "writing-dna"
+        ]
+      }
+    },
+    "/api/v1/dna/versions": {
+      "get": {
+        "operationId": "list_versions_api_v1_dna_versions_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/VersionSummary"
+                  },
+                  "title": "Response List Versions Api V1 Dna Versions Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Versions",
+        "tags": [
+          "writing-dna"
+        ]
+      }
+    },
+    "/api/v1/dna/versions/compare": {
+      "get": {
+        "operationId": "compare_versions_api_v1_dna_versions_compare_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "a",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "A",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "b",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "B",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompareOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Compare Versions",
+        "tags": [
+          "writing-dna"
+        ]
+      }
+    },
+    "/api/v1/dna/versions/{version_id}": {
+      "get": {
+        "operationId": "get_version_api_v1_dna_versions__version_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "version_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Version Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VersionDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Version",
+        "tags": [
+          "writing-dna"
+        ]
+      }
+    },
+    "/api/v1/documents": {
+      "get": {
+        "operationId": "list_documents_api_v1_documents_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/DocumentOut"
+                  },
+                  "title": "Response List Documents Api V1 Documents Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Documents",
+        "tags": [
+          "writing-dna"
+        ]
+      }
+    },
+    "/api/v1/documents/upload": {
+      "post": {
+        "operationId": "upload_documents_api_v1_documents_upload_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_upload_documents_api_v1_documents_upload_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentsCreated"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Upload Documents",
+        "tags": [
+          "writing-dna"
+        ]
+      }
+    },
+    "/api/v1/documents/{document_id}": {
+      "delete": {
+        "operationId": "delete_document_api_v1_documents__document_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "document_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Document Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete Document",
+        "tags": [
+          "writing-dna"
+        ]
+      },
+      "get": {
+        "operationId": "get_document_api_v1_documents__document_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "document_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Document Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Document",
+        "tags": [
+          "writing-dna"
         ]
       }
     },

@@ -8,9 +8,10 @@ import { Button } from "@/components/ui/button";
 import { useLogout, type Me } from "@/lib/auth";
 import { cn } from "@/lib/utils";
 
-// Only sections that exist are listed. Later phases add Writing DNA, Research and Drafts.
+// Only sections that exist are listed. Later phases add Research and Drafts.
 const NAV = [
   { href: "/dashboard", label: "Dashboard" },
+  { href: "/dna", label: "Writing DNA" },
   { href: "/resources", label: "Resources" },
   { href: "/settings", label: "Settings" },
 ];

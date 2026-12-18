@@ -2,7 +2,7 @@
 
 > An AI writing platform that learns how you think, researches what matters, and writes in your voice.
 
-**Project status:** Phases 1 (Foundation) and 2 (Resources) implemented. Phase 1: accounts and authentication, personal workspaces with database-enforced tenant isolation, durable background jobs, the AI model registry with cost metering, and the web app shell. Phase 2: the resource library (PDF, Word, text and Markdown uploads, SSRF-safe web page imports, notes), processing into searchable passages, hybrid keyword and semantic search, usage permissions enforced by a retrieval gateway, and the Resources UI. See [phase 1](docs/phase-reports/phase-1.md) and [phase 2](docs/phase-reports/phase-2.md) reports.
+**Project status:** Phases 1 (Foundation), 2 (Resources) and 3 (Writing DNA) implemented. Phase 1: accounts and authentication, personal workspaces with database-enforced tenant isolation, durable background jobs, the AI model registry with cost metering, and the web app shell. Phase 2: the resource library (PDF, Word, text and Markdown uploads, SSRF-safe web page imports, notes), processing into searchable passages, hybrid keyword and semantic search, usage permissions enforced by a retrieval gateway, and the Resources UI. Phase 3: Writing DNA, a persistent, versioned, evidence-backed profile of how the user writes, learned only from their own samples and correctable observation by observation. See the [phase 1](docs/phase-reports/phase-1.md), [phase 2](docs/phase-reports/phase-2.md) and [phase 3](docs/phase-reports/phase-3.md) reports.
 
 ## Documentation
 

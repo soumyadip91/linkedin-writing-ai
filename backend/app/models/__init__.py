@@ -1,4 +1,15 @@
 from app.models.base import Base
+from app.models.dna import (
+    DnaObservation,
+    DnaObservationOverride,
+    DocumentSegment,
+    DocumentSegmentEmbedding,
+    UploadedDocument,
+    UserWritingPreference,
+    WritingDnaProfile,
+    WritingDnaVersion,
+    WritingExample,
+)
 from app.models.identity import (
     AuthenticationSession,
     EmailToken,
@@ -34,6 +45,10 @@ __all__ = [
     "AuthenticationSession",
     "BackgroundJob",
     "Base",
+    "DnaObservation",
+    "DnaObservationOverride",
+    "DocumentSegment",
+    "DocumentSegmentEmbedding",
     "EmailToken",
     "Permission",
     "Resource",
@@ -50,10 +65,15 @@ __all__ = [
     "ResourceUrl",
     "ResourceUsagePermission",
     "Role",
+    "UploadedDocument",
     "User",
     "UserProfile",
+    "UserWritingPreference",
     "Workspace",
     "WorkspaceMember",
+    "WritingDnaProfile",
+    "WritingDnaVersion",
+    "WritingExample",
     "role_permissions",
     "user_roles",
 ]

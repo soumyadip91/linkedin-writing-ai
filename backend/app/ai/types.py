@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Literal
+from typing import Any, Literal
 
 Role = Literal["user", "assistant"]
 Effort = Literal["low", "medium", "high", "xhigh", "max"]
@@ -32,6 +32,9 @@ class GenerationRequest:
     messages: list[Message]
     system: str | None = None
     cache_prefix: bool = True
+    # JSON Schema for structured output. Callers still validate the result: constrained decoding is not
+    # available on every deployment (for example CMEK organisations) and a fallback model may answer.
+    json_schema: dict[str, Any] | None = None
 
 
 @dataclass(frozen=True)

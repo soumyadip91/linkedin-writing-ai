@@ -9,13 +9,20 @@ import { ClassificationPicker } from "@/components/resources/classification-pick
 import { StatusBadge, TypeBadge } from "@/components/resources/status-badge";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { api, unwrap } from "@/lib/api/client";
 import { ApiError, errorMessage } from "@/lib/api/errors";
+import { useImportResource } from "@/lib/dna";
 import {
   CLASSIFICATION_LABELS,
   formatBytes,
@@ -37,13 +44,22 @@ export default function ResourceDetailPage() {
   const { id } = useParams<{ id: string }>();
   const resource = useResource(id);
 
-  if (resource.isPending) return <p className="text-sm text-muted-foreground">Loading…</p>;
+  if (resource.isPending)
+    return <p className="text-sm text-muted-foreground">Loading…</p>;
   if (resource.isError) {
-    const notFound = resource.error instanceof ApiError && resource.error.status === 404;
+    const notFound =
+      resource.error instanceof ApiError && resource.error.status === 404;
     return (
       <div className="grid gap-4">
-        <Alert tone="error">{notFound ? "This resource does not exist or is not in your workspace." : errorMessage(resource.error)}</Alert>
-        <Link href="/resources" className="text-sm text-primary hover:underline">
+        <Alert tone="error">
+          {notFound
+            ? "This resource does not exist or is not in your workspace."
+            : errorMessage(resource.error)}
+        </Alert>
+        <Link
+          href="/resources"
+          className="text-sm text-primary hover:underline"
+        >
           Back to resources
         </Link>
       </div>
@@ -57,7 +73,10 @@ function ResourceView({ resource }: { resource: ResourceDetail }) {
   return (
     <div className="grid gap-6">
       <div className="grid gap-2">
-        <Link href="/resources" className="text-sm text-primary hover:underline">
+        <Link
+          href="/resources"
+          className="text-sm text-primary hover:underline"
+        >
           ← Resources
         </Link>
         <div className="flex flex-wrap items-center gap-2">
@@ -68,12 +87,34 @@ function ResourceView({ resource }: { resource: ResourceDetail }) {
         <Source resource={resource} />
       </div>
 
-      {deleted ? <Alert tone="warning">This resource is deleted. Restore it to use it again.</Alert> : null}
+      {deleted ? (
+        <Alert tone="warning">
+          This resource is deleted. Restore it to use it again.
+        </Alert>
+      ) : null}
       <ProcessingStatus resource={resource} />
-      {resource.suggestions && !deleted ? <Suggestions resource={resource} /> : null}
+      {resource.suggestions && !deleted ? (
+        <Suggestions resource={resource} />
+      ) : null}
       {/* Keyed on the saved values: the form resets when the server's copy changes, not while the user types. */}
-      {!deleted ? <DetailsForm key={JSON.stringify(toForm(resource))} resource={resource} /> : null}
-      {!deleted ? <PermissionsForm key={JSON.stringify(resource.permission)} resource={resource} /> : null}
+      {!deleted ? (
+        <DetailsForm
+          key={JSON.stringify(toForm(resource))}
+          resource={resource}
+        />
+      ) : null}
+      {!deleted &&
+      resource.classification_confirmed &&
+      resource.usage_classifications.includes("personal_writing_sample") &&
+      resource.processing_status === "ready" ? (
+        <UseAsSample id={resource.id} />
+      ) : null}
+      {!deleted ? (
+        <PermissionsForm
+          key={JSON.stringify(resource.permission)}
+          resource={resource}
+        />
+      ) : null}
       <Passages resource={resource} />
       <History resource={resource} />
       <UsageHistory id={resource.id} />
@@ -82,24 +123,78 @@ function ResourceView({ resource }: { resource: ResourceDetail }) {
   );
 }
 
+function UseAsSample({ id }: { id: string }) {
+  const importer = useImportResource();
+  return (
+    <Alert
+      tone="info"
+      className="flex flex-wrap items-center justify-between gap-2"
+    >
+      <span>
+        You marked this as your own writing. Add a copy to your Writing DNA
+        samples to learn your style from it.
+      </span>
+      {importer.isSuccess ? (
+        <Link href="/dna/samples" className="text-primary underline">
+          Added. View samples
+        </Link>
+      ) : (
+        <Button
+          size="sm"
+          variant="outline"
+          onClick={() =>
+            importer.mutate({
+              resource_id: id,
+              content_type: "linkedin_post",
+              authorship: "me",
+            })
+          }
+          disabled={importer.isPending}
+        >
+          Use as writing sample
+        </Button>
+      )}
+      {importer.isError ? (
+        <span className="w-full text-destructive">
+          {errorMessage(importer.error)}
+        </span>
+      ) : null}
+    </Alert>
+  );
+}
+
 function Source({ resource }: { resource: ResourceDetail }) {
   if (resource.url) {
     return (
       <p className="truncate text-sm text-muted-foreground">
         Source:{" "}
-        <a href={resource.url.final_url ?? resource.url.original_url} target="_blank" rel="noopener noreferrer nofollow" className="underline">
+        <a
+          href={resource.url.final_url ?? resource.url.original_url}
+          target="_blank"
+          rel="noopener noreferrer nofollow"
+          className="underline"
+        >
           {resource.url.final_url ?? resource.url.original_url}
         </a>
-        {resource.url.retrieved_at ? ` · retrieved ${new Date(resource.url.retrieved_at).toLocaleString()}` : null}
+        {resource.url.retrieved_at
+          ? ` · retrieved ${new Date(resource.url.retrieved_at).toLocaleString()}`
+          : null}
       </p>
     );
   }
   if (resource.file) {
     return (
       <p className="text-sm text-muted-foreground">
-        {resource.file.original_filename} · {formatBytes(resource.file.size_bytes)}
-        {resource.file.page_count ? ` · ${resource.file.page_count} pages` : null} ·{" "}
-        <a href={`/api/v1/resources/${resource.id}/download`} className="underline">
+        {resource.file.original_filename} ·{" "}
+        {formatBytes(resource.file.size_bytes)}
+        {resource.file.page_count
+          ? ` · ${resource.file.page_count} pages`
+          : null}{" "}
+        ·{" "}
+        <a
+          href={`/api/v1/resources/${resource.id}/download`}
+          className="underline"
+        >
           Download original
         </a>
       </p>
@@ -121,23 +216,36 @@ function ProcessingStatus({ resource }: { resource: ResourceDetail }) {
   if (status === "ready") {
     return (
       <p className="text-sm text-muted-foreground">
-        {resource.segment_count} passages · {resource.char_count?.toLocaleString() ?? 0} characters
+        {resource.segment_count} passages ·{" "}
+        {resource.char_count?.toLocaleString() ?? 0} characters
         {resource.language ? ` · language: ${resource.language}` : null}
-        {resource.embedding_model ? ` · semantic index: ${resource.embedding_model}` : null}
+        {resource.embedding_model
+          ? ` · semantic index: ${resource.embedding_model}`
+          : null}
       </p>
     );
   }
   return (
-    <Alert tone={isKeywordOnly(resource) ? "warning" : "error"} className="grid gap-2">
+    <Alert
+      tone={isKeywordOnly(resource) ? "warning" : "error"}
+      className="grid gap-2"
+    >
       <span>{resource.error_message ?? "Processing failed."}</span>
       {resource.retryable && resource.deleted_at === null ? (
         <div>
-          <Button size="sm" variant="outline" onClick={() => actions.reprocess.mutate()} disabled={actions.reprocess.isPending}>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => actions.reprocess.mutate()}
+            disabled={actions.reprocess.isPending}
+          >
             Process again
           </Button>
         </div>
       ) : null}
-      {actions.reprocess.isError ? <span>{errorMessage(actions.reprocess.error)}</span> : null}
+      {actions.reprocess.isError ? (
+        <span>{errorMessage(actions.reprocess.error)}</span>
+      ) : null}
     </Alert>
   );
 }
@@ -166,8 +274,8 @@ function Suggestions({ resource }: { resource: ResourceDetail }) {
       <CardHeader>
         <CardTitle className="text-base">Suggestions</CardTitle>
         <CardDescription>
-          Generated automatically from the content. Nothing is applied until you choose to; usage permissions change only
-          when you confirm.
+          Generated automatically from the content. Nothing is applied until you
+          choose to; usage permissions change only when you confirm.
         </CardDescription>
       </CardHeader>
       <CardContent className="grid gap-2 text-sm">
@@ -177,7 +285,10 @@ function Suggestions({ resource }: { resource: ResourceDetail }) {
           <p>
             Usage:{" "}
             {s.usage_classifications
-              .map((c) => `${CLASSIFICATION_LABELS[c.value]?.label ?? c.value} (${Math.round(c.confidence * 100)}%)`)
+              .map(
+                (c) =>
+                  `${CLASSIFICATION_LABELS[c.value]?.label ?? c.value} (${Math.round(c.confidence * 100)}%)`,
+              )
               .join(", ")}
           </p>
         ) : null}
@@ -187,7 +298,9 @@ function Suggestions({ resource }: { resource: ResourceDetail }) {
             Apply suggestions
           </Button>
         </div>
-        {update.isError ? <Alert tone="error">{errorMessage(update.error)}</Alert> : null}
+        {update.isError ? (
+          <Alert tone="error">{errorMessage(update.error)}</Alert>
+        ) : null}
       </CardContent>
     </Card>
   );
@@ -199,8 +312,10 @@ function DetailsForm({ resource }: { resource: ResourceDetail }) {
   const update = useUpdateResource(resource.id);
   const [form, setForm] = useState(() => toForm(resource));
 
-  const set = <K extends keyof ReturnType<typeof toForm>>(key: K, value: ReturnType<typeof toForm>[K]) =>
-    setForm((f) => ({ ...f, [key]: value }));
+  const set = <K extends keyof ReturnType<typeof toForm>>(
+    key: K,
+    value: ReturnType<typeof toForm>[K],
+  ) => setForm((f) => ({ ...f, [key]: value }));
 
   return (
     <Card>
@@ -220,7 +335,9 @@ function DetailsForm({ resource }: { resource: ResourceDetail }) {
               tags: splitTags(form.tags),
               collection_ids: form.collection_ids,
               usage_classifications:
-                form.classifications.length && form.classifications.join() !== resource.usage_classifications.join()
+                form.classifications.length &&
+                form.classifications.join() !==
+                  resource.usage_classifications.join()
                   ? (form.classifications as never)
                   : undefined,
               metadata: {
@@ -232,17 +349,40 @@ function DetailsForm({ resource }: { resource: ResourceDetail }) {
           }}
         >
           <FormField id="d-title" label="Title">
-            <Input id="d-title" value={form.title} maxLength={300} onChange={(e) => set("title", e.target.value)} />
+            <Input
+              id="d-title"
+              value={form.title}
+              maxLength={300}
+              onChange={(e) => set("title", e.target.value)}
+            />
           </FormField>
           <FormField id="d-description" label="Description">
-            <Textarea id="d-description" rows={2} value={form.description} onChange={(e) => set("description", e.target.value)} />
+            <Textarea
+              id="d-description"
+              rows={2}
+              value={form.description}
+              onChange={(e) => set("description", e.target.value)}
+            />
           </FormField>
-          <FormField id="d-notes" label="Your notes" hint="Private notes about why this matters to you.">
-            <Textarea id="d-notes" rows={3} value={form.user_notes} onChange={(e) => set("user_notes", e.target.value)} />
+          <FormField
+            id="d-notes"
+            label="Your notes"
+            hint="Private notes about why this matters to you."
+          >
+            <Textarea
+              id="d-notes"
+              rows={3}
+              value={form.user_notes}
+              onChange={(e) => set("user_notes", e.target.value)}
+            />
           </FormField>
           <div className="grid gap-4 sm:grid-cols-2">
             <FormField id="d-category" label="Category">
-              <Select id="d-category" value={form.category_id} onChange={(e) => set("category_id", e.target.value)}>
+              <Select
+                id="d-category"
+                value={form.category_id}
+                onChange={(e) => set("category_id", e.target.value)}
+              >
                 <option value="">None</option>
                 {categories.data?.map((c) => (
                   <option key={c.id} value={c.id}>
@@ -251,17 +391,40 @@ function DetailsForm({ resource }: { resource: ResourceDetail }) {
                 ))}
               </Select>
             </FormField>
-            <FormField id="d-tags" label="Tags" hint="Separate tags with commas.">
-              <Input id="d-tags" value={form.tags} onChange={(e) => set("tags", e.target.value)} />
+            <FormField
+              id="d-tags"
+              label="Tags"
+              hint="Separate tags with commas."
+            >
+              <Input
+                id="d-tags"
+                value={form.tags}
+                onChange={(e) => set("tags", e.target.value)}
+              />
             </FormField>
             <FormField id="d-author" label="Author">
-              <Input id="d-author" value={form.author} maxLength={300} onChange={(e) => set("author", e.target.value)} />
+              <Input
+                id="d-author"
+                value={form.author}
+                maxLength={300}
+                onChange={(e) => set("author", e.target.value)}
+              />
             </FormField>
             <FormField id="d-publisher" label="Publisher">
-              <Input id="d-publisher" value={form.publisher} maxLength={300} onChange={(e) => set("publisher", e.target.value)} />
+              <Input
+                id="d-publisher"
+                value={form.publisher}
+                maxLength={300}
+                onChange={(e) => set("publisher", e.target.value)}
+              />
             </FormField>
             <FormField id="d-published" label="Published on">
-              <Input id="d-published" type="date" value={form.published_at} onChange={(e) => set("published_at", e.target.value)} />
+              <Input
+                id="d-published"
+                type="date"
+                value={form.published_at}
+                onChange={(e) => set("published_at", e.target.value)}
+              />
             </FormField>
           </div>
           {collections.data?.length ? (
@@ -275,7 +438,9 @@ function DetailsForm({ resource }: { resource: ResourceDetail }) {
                     onChange={(e) =>
                       set(
                         "collection_ids",
-                        e.target.checked ? [...form.collection_ids, c.id] : form.collection_ids.filter((x) => x !== c.id),
+                        e.target.checked
+                          ? [...form.collection_ids, c.id]
+                          : form.collection_ids.filter((x) => x !== c.id),
                       )
                     }
                   />
@@ -284,17 +449,27 @@ function DetailsForm({ resource }: { resource: ResourceDetail }) {
               ))}
             </fieldset>
           ) : null}
-          <ClassificationPicker idPrefix="edit" value={form.classifications} onChange={(v) => set("classifications", v)} />
+          <ClassificationPicker
+            idPrefix="edit"
+            value={form.classifications}
+            onChange={(v) => set("classifications", v)}
+          />
           {!resource.classification_confirmed ? (
             <p className="text-xs text-muted-foreground">
-              Not yet confirmed: this resource is used only when you select it explicitly. Saving a usage choice confirms it
-              and updates the permissions below.
+              Not yet confirmed: this resource is used only when you select it
+              explicitly. Saving a usage choice confirms it and updates the
+              permissions below.
             </p>
           ) : null}
-          {update.isError ? <Alert tone="error">{errorMessage(update.error)}</Alert> : null}
+          {update.isError ? (
+            <Alert tone="error">{errorMessage(update.error)}</Alert>
+          ) : null}
           {update.isSuccess ? <Alert tone="success">Saved.</Alert> : null}
           <div>
-            <Button type="submit" disabled={update.isPending || form.classifications.length === 0}>
+            <Button
+              type="submit"
+              disabled={update.isPending || form.classifications.length === 0}
+            >
               Save details
             </Button>
           </div>
@@ -321,27 +496,39 @@ function toForm(r: ResourceDetail) {
 
 function PermissionsForm({ resource }: { resource: ResourceDetail }) {
   const update = useUpdateResource(resource.id);
-  const initial = resource.permission ?? { scope: "all_projects", allowed_systems: [], excluded_systems: [] };
+  const initial = resource.permission ?? {
+    scope: "all_projects",
+    allowed_systems: [],
+    excluded_systems: [],
+  };
   const [scope, setScope] = useState(initial.scope);
   const [allowed, setAllowed] = useState<string[]>(initial.allowed_systems);
   const [excluded, setExcluded] = useState<string[]>(initial.excluded_systems);
 
-  const toggle = (list: string[], key: string) => (list.includes(key) ? list.filter((k) => k !== key) : [...list, key]);
+  const toggle = (list: string[], key: string) =>
+    list.includes(key) ? list.filter((k) => k !== key) : [...list, key];
 
   return (
     <Card>
       <CardHeader>
         <CardTitle className="text-base">Usage permissions</CardTitle>
         <CardDescription>
-          Which parts of the writing system may read this resource. Exclusions always win, even when you select the
-          resource for a specific piece of writing.
+          Which parts of the writing system may read this resource. Exclusions
+          always win, even when you select the resource for a specific piece of
+          writing.
         </CardDescription>
       </CardHeader>
       <CardContent className="grid gap-4">
         <FormField id="p-scope" label="Scope">
-          <Select id="p-scope" value={scope} onChange={(e) => setScope(e.target.value)}>
+          <Select
+            id="p-scope"
+            value={scope}
+            onChange={(e) => setScope(e.target.value)}
+          >
             <option value="all_projects">All writing</option>
-            <option value="collection_only">Only when working within one of its collections</option>
+            <option value="collection_only">
+              Only when working within one of its collections
+            </option>
             <option value="selected_projects" disabled>
               Selected projects (available once projects exist)
             </option>
@@ -352,7 +539,12 @@ function PermissionsForm({ resource }: { resource: ResourceDetail }) {
             <legend className="mb-1 text-sm font-medium">Allowed</legend>
             {Object.entries(SYSTEM_LABELS).map(([key, label]) => (
               <label key={key} className="flex items-center gap-2 text-sm">
-                <input type="checkbox" checked={allowed.includes(key)} disabled={excluded.includes(key)} onChange={() => setAllowed(toggle(allowed, key))} />
+                <input
+                  type="checkbox"
+                  checked={allowed.includes(key)}
+                  disabled={excluded.includes(key)}
+                  onChange={() => setAllowed(toggle(allowed, key))}
+                />
                 {label}
               </label>
             ))}
@@ -361,13 +553,19 @@ function PermissionsForm({ resource }: { resource: ResourceDetail }) {
             <legend className="mb-1 text-sm font-medium">Never use for</legend>
             {Object.entries(SYSTEM_LABELS).map(([key, label]) => (
               <label key={key} className="flex items-center gap-2 text-sm">
-                <input type="checkbox" checked={excluded.includes(key)} onChange={() => setExcluded(toggle(excluded, key))} />
+                <input
+                  type="checkbox"
+                  checked={excluded.includes(key)}
+                  onChange={() => setExcluded(toggle(excluded, key))}
+                />
                 {label}
               </label>
             ))}
           </fieldset>
         </div>
-        {update.isError ? <Alert tone="error">{errorMessage(update.error)}</Alert> : null}
+        {update.isError ? (
+          <Alert tone="error">{errorMessage(update.error)}</Alert>
+        ) : null}
         <div>
           <Button
             variant="outline"
@@ -376,7 +574,9 @@ function PermissionsForm({ resource }: { resource: ResourceDetail }) {
               update.mutate({
                 permission: {
                   scope: scope as "all_projects",
-                  allowed_systems: allowed.filter((a) => !excluded.includes(a)) as never,
+                  allowed_systems: allowed.filter(
+                    (a) => !excluded.includes(a),
+                  ) as never,
                   excluded_systems: excluded as never,
                 },
               })
@@ -393,13 +593,21 @@ function PermissionsForm({ resource }: { resource: ResourceDetail }) {
 function Passages({ resource }: { resource: ResourceDetail }) {
   const [open, setOpen] = useState(false);
   const [offset, setOffset] = useState(0);
-  const segments = useSegments(resource.id, offset, open && resource.segment_count > 0);
+  const segments = useSegments(
+    resource.id,
+    offset,
+    open && resource.segment_count > 0,
+  );
   if (resource.segment_count === 0) return null;
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-base">Passages ({resource.segment_count})</CardTitle>
-        <CardDescription>The text exactly as it is searched and quoted.</CardDescription>
+        <CardTitle className="text-base">
+          Passages ({resource.segment_count})
+        </CardTitle>
+        <CardDescription>
+          The text exactly as it is searched and quoted.
+        </CardDescription>
       </CardHeader>
       <CardContent className="grid gap-3">
         {!open ? (
@@ -409,9 +617,14 @@ function Passages({ resource }: { resource: ResourceDetail }) {
             </Button>
           </div>
         ) : null}
-        {segments.isError ? <Alert tone="error">{errorMessage(segments.error)}</Alert> : null}
+        {segments.isError ? (
+          <Alert tone="error">{errorMessage(segments.error)}</Alert>
+        ) : null}
         {segments.data?.items.map((s) => (
-          <article key={s.id} className="rounded-md border border-border p-3 text-sm">
+          <article
+            key={s.id}
+            className="rounded-md border border-border p-3 text-sm"
+          >
             <p className="mb-1 text-xs text-muted-foreground">
               #{s.ordinal + 1}
               {s.heading_path ? ` · ${s.heading_path}` : null}
@@ -422,10 +635,20 @@ function Passages({ resource }: { resource: ResourceDetail }) {
         ))}
         {open && segments.data && segments.data.total > 20 ? (
           <div className="flex gap-2">
-            <Button size="sm" variant="outline" disabled={offset === 0} onClick={() => setOffset(Math.max(0, offset - 20))}>
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={offset === 0}
+              onClick={() => setOffset(Math.max(0, offset - 20))}
+            >
               Previous
             </Button>
-            <Button size="sm" variant="outline" disabled={offset + 20 >= segments.data.total} onClick={() => setOffset(offset + 20)}>
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={offset + 20 >= segments.data.total}
+              onClick={() => setOffset(offset + 20)}
+            >
               Next
             </Button>
           </div>
@@ -461,7 +684,9 @@ function History({ resource }: { resource: ResourceDetail }) {
                   {h.status}
                   {h.error_code ? ` (${h.error_code})` : null}
                 </td>
-                <td className="py-1">{new Date(h.started_at).toLocaleString()}</td>
+                <td className="py-1">
+                  {new Date(h.started_at).toLocaleString()}
+                </td>
               </tr>
             ))}
           </tbody>
@@ -474,7 +699,12 @@ function History({ resource }: { resource: ResourceDetail }) {
 function UsageHistory({ id }: { id: string }) {
   const usage = useQuery({
     queryKey: ["resources", "usage", id],
-    queryFn: () => unwrap(api.GET("/api/v1/resources/{resource_id}/usage", { params: { path: { resource_id: id } } })),
+    queryFn: () =>
+      unwrap(
+        api.GET("/api/v1/resources/{resource_id}/usage", {
+          params: { path: { resource_id: id } },
+        }),
+      ),
   });
   return (
     <Card>
@@ -483,7 +713,9 @@ function UsageHistory({ id }: { id: string }) {
       </CardHeader>
       <CardContent className="text-sm text-muted-foreground">
         {usage.data && !usage.data.available ? usage.data.note : null}
-        {usage.data?.available && usage.data.items.length === 0 ? "Not used in any writing yet." : null}
+        {usage.data?.available && usage.data.items.length === 0
+          ? "Not used in any writing yet."
+          : null}
       </CardContent>
     </Card>
   );
@@ -497,7 +729,9 @@ function DangerZone({ resource }: { resource: ResourceDetail }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-base">{deleted ? "Deleted resource" : "Delete"}</CardTitle>
+        <CardTitle className="text-base">
+          {deleted ? "Deleted resource" : "Delete"}
+        </CardTitle>
         <CardDescription>
           {deleted
             ? "Restore it, or delete it permanently together with its stored file and index."
@@ -506,11 +740,19 @@ function DangerZone({ resource }: { resource: ResourceDetail }) {
       </CardHeader>
       <CardContent className="flex flex-wrap gap-2">
         {deleted ? (
-          <Button variant="outline" onClick={() => actions.restore.mutate()} disabled={actions.restore.isPending}>
+          <Button
+            variant="outline"
+            onClick={() => actions.restore.mutate()}
+            disabled={actions.restore.isPending}
+          >
             Restore
           </Button>
         ) : (
-          <Button variant="outline" onClick={() => actions.remove.mutate(false)} disabled={actions.remove.isPending}>
+          <Button
+            variant="outline"
+            onClick={() => actions.remove.mutate(false)}
+            disabled={actions.remove.isPending}
+          >
             Delete
           </Button>
         )}
@@ -518,14 +760,24 @@ function DangerZone({ resource }: { resource: ResourceDetail }) {
           variant="destructive"
           disabled={actions.remove.isPending}
           onClick={() => {
-            if (window.confirm("Delete this resource permanently? This cannot be undone.")) {
-              actions.remove.mutate(true, { onSuccess: () => router.push("/resources") });
+            if (
+              window.confirm(
+                "Delete this resource permanently? This cannot be undone.",
+              )
+            ) {
+              actions.remove.mutate(true, {
+                onSuccess: () => router.push("/resources"),
+              });
             }
           }}
         >
           Delete permanently
         </Button>
-        {error ? <Alert tone="error" className="w-full">{errorMessage(error)}</Alert> : null}
+        {error ? (
+          <Alert tone="error" className="w-full">
+            {errorMessage(error)}
+          </Alert>
+        ) : null}
       </CardContent>
     </Card>
   );
