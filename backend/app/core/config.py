@@ -26,6 +26,11 @@ class EmailBackend(StrEnum):
     MEMORY = "memory"  # test only: keeps messages in process memory
 
 
+class StorageBackend(StrEnum):
+    LOCAL = "local"
+    S3 = "s3"
+
+
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 
@@ -87,9 +92,53 @@ class Settings(BaseSettings):
     ai_pricing_file: str = "config/pricing.yaml"
     ai_request_cost_ceiling_usd: float = 2.0
 
+    # --- embeddings and rerank (Voyage; optional until search features are used) ---
+    voyage_api_key: SecretStr | None = None
+    voyage_base_url: str = "https://api.voyageai.com/v1"
+    embedding_model: str = "voyage-4"
+    embedding_dimensions: int = 1024
+    rerank_model: str = "rerank-3"
+
     # --- jobs ---
     job_outbox_stale_seconds: int = 60
     job_heartbeat_stale_seconds: int = 300
+
+    # --- object storage ---
+    storage_backend: StorageBackend = StorageBackend.LOCAL
+    storage_local_dir: str = ".data/objects"
+    s3_bucket: str | None = None
+    s3_endpoint_url: str | None = None
+    s3_region: str = "us-east-1"
+    s3_access_key_id: str | None = None
+    s3_secret_access_key: SecretStr | None = None
+    download_url_ttl_seconds: int = 300
+
+    # --- resources ---
+    upload_max_bytes: int = 25 * 1024 * 1024
+    pdf_max_pages: int = 500
+    parser_timeout_seconds: int = 60
+    parser_memory_limit_mb: int = 1024
+    docx_max_uncompressed_bytes: int = 100 * 1024 * 1024
+    docx_max_entries: int = 2000
+    resource_max_extracted_chars: int = 2_000_000
+    workspace_max_resources: int = 2000
+    workspace_max_storage_bytes: int = 5 * 1024 * 1024 * 1024
+
+    # --- fetcher (URL imports) ---
+    fetch_user_agent: str = "WritingIntelligenceBot/0.1 (+https://example.invalid/bot)"
+    fetch_connect_timeout_seconds: float = 5.0
+    fetch_total_timeout_seconds: float = 20.0
+    fetch_max_bytes: int = 10 * 1024 * 1024
+    fetch_max_redirects: int = 5
+    fetch_allowed_ports: Annotated[list[int], NoDecode] = Field(default_factory=lambda: [80, 443])
+    fetch_respect_robots: bool = True
+
+    @field_validator("fetch_allowed_ports", mode="before")
+    @classmethod
+    def _split_ports(cls, value: object) -> object:
+        if isinstance(value, str):
+            return [int(v) for v in value.split(",") if v.strip()]
+        return value
 
     @field_validator("cors_origins", mode="before")
     @classmethod
@@ -117,6 +166,8 @@ class Settings(BaseSettings):
                 problems.append("COOKIE_SECURE must be true")
             if self.email_backend is not EmailBackend.SMTP:
                 problems.append("EMAIL_BACKEND must be smtp")
+            if self.storage_backend is not StorageBackend.S3:
+                problems.append("STORAGE_BACKEND must be s3")
             if any(o == "*" for o in self.cors_origins):
                 problems.append("CORS_ORIGINS must not contain a wildcard")
             if problems:

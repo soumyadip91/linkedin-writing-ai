@@ -9,7 +9,7 @@ from typing import Any
 
 import yaml
 
-from app.ai.providers.base import TextGenerationProvider
+from app.ai.providers.base import EmbeddingProvider, TextGenerationProvider
 from app.ai.types import AIConfigurationError, TaskConfig
 from app.core.config import Settings, get_settings
 
@@ -76,6 +76,42 @@ def text_provider(name: str) -> TextGenerationProvider:
     raise AIConfigurationError(f"Unknown AI provider {name!r}")
 
 
+_embedding_provider: EmbeddingProvider | None = None
+
+
+def register_embedding_provider(provider: EmbeddingProvider | None) -> None:
+    """Used by tests to install a deterministic test double. Refused in staging and production."""
+    global _embedding_provider
+    if get_settings().is_production_like:
+        raise AIConfigurationError("Registering custom providers is not allowed in staging or production.")
+    _embedding_provider = provider
+
+
+def embedding_provider() -> EmbeddingProvider:
+    global _embedding_provider
+    if _embedding_provider is not None:
+        return _embedding_provider
+    settings = get_settings()
+    from app.ai.providers.voyage_provider import VoyageProvider
+
+    key = settings.voyage_api_key.get_secret_value() if settings.voyage_api_key else None
+    if not key:
+        raise AIConfigurationError("Embeddings are not configured: set VOYAGE_API_KEY.")
+    _embedding_provider = VoyageProvider(
+        key,
+        model_id=settings.embedding_model,
+        dimensions=settings.embedding_dimensions,
+        rerank_model=settings.rerank_model,
+        base_url=settings.voyage_base_url,
+    )
+    return _embedding_provider
+
+
+def embeddings_configured() -> bool:
+    key = get_settings().voyage_api_key
+    return _embedding_provider is not None or bool(key and key.get_secret_value())
+
+
 def ai_configuration_status() -> list[str]:
     """Human-readable list of AI features unavailable because configuration is missing."""
     settings = get_settings()
@@ -83,4 +119,6 @@ def ai_configuration_status() -> list[str]:
     providers = {cfg.provider for cfg in load_task_configs().values()}
     if "anthropic" in providers and not settings.anthropic_api_key:
         missing.append("text generation: ANTHROPIC_API_KEY not set")
+    if not embeddings_configured():
+        missing.append("semantic search and resource indexing: VOYAGE_API_KEY not set")
     return missing

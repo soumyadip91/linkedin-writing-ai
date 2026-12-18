@@ -1,6 +1,6 @@
 # Development Roadmap
 
-**Status:** Phase 0 draft, awaiting approval
+**Status:** Phase 0 approved; Phase 1 and Phase 2 implemented (pull requests open for review)
 **Blueprint section covered:** 22 (Development roadmap with dependencies)
 
 ---
@@ -24,8 +24,8 @@
 | Phase | Scope (MVP depth) | Depends on | Estimate | Exit criteria |
 |---|---|---|---|---|
 | **0. Planning** | This blueprint | — | Done (approved 15 Dec 2026) | Owner approves decisions D-01…D-16 |
-| **1. Foundation** | Repo, Docker Compose, CI, backend skeleton (config, logging, errors, health), DB + Alembic + RLS framework, auth (register, verify, login, refresh rotation, logout, reset), RBAC, workspaces, jobs framework (Celery, outbox, SSE), provider abstraction + metering skeleton, frontend shell (design tokens, layout, nav, auth pages), generated API client | 0 | 2.5–3.5 wks | App starts with one command; auth flows E2E; tenant-isolation and RLS tests pass; CI green; jobs survive worker restart |
-| **2. Resources** | Upload, URL import via fetcher (SSRF suite), notes, parsers, cleaning, classification, metadata, segmentation, embeddings, hybrid search, permissions, collections/categories/tags, processing status, usage history scaffold, Resources UI | 1 | 3–4 wks | Workflow B (without generation): PDF + URL ingested, classified, searchable; permission filters proven; failure states visible; retrieval golden set baseline recorded |
+| **1. Foundation** | Repo, Docker Compose, CI, backend skeleton (config, logging, errors, health), DB + Alembic + RLS framework, auth (register, verify, login, refresh rotation, logout, reset), RBAC, workspaces, jobs framework (Celery, outbox, SSE), provider abstraction + metering skeleton, frontend shell (design tokens, layout, nav, auth pages), generated API client | 0 | 2.5–3.5 wks · Implemented (PR #1) | App starts with one command; auth flows E2E; tenant-isolation and RLS tests pass; CI green; jobs survive worker restart |
+| **2. Resources** | Upload, URL import via fetcher (SSRF suite), notes, parsers, cleaning, classification, metadata, segmentation, embeddings, hybrid search, permissions, collections/categories/tags, processing status, usage history scaffold, Resources UI | 1 | 3–4 wks · Implemented ([report](phase-reports/phase-2.md)) | Workflow B (without generation): PDF + URL ingested, classified, searchable; permission filters proven; failure states visible; retrieval golden set baseline recorded |
 | **3. Writing DNA** | Samples (upload/paste), authorship, quote masking, stylometry, per-sample + synthesis analysis, evidence validation, classification, versions, overrides, preferences, test, export, delete, DNA UI | 1, 2 (shared ingestion + embeddings) | 3–4 wks | Workflow A (without generation-time application): profile persistent, inspectable, correctable, versioned; evidence validity 100%; design-partner feedback on observation accuracy |
 | **4. Professional Mastery** | Domains/skills/items/versions schema, admin CRUD + approval workflow, seed corpus import (authored separately), modes + rubrics as data, chunk + embed + publish with regression test, retrieval test console, Skill Manager UI | 1, 2 (retrieval gateway) | 2–3 wks (+ 40–80 h content authoring in parallel) | Workflow C: correct principles retrieved for golden requests; publish blocked on regression |
 | **5. Research** | Search provider adapter, query planning, fetch via fetcher, claim extraction, quote verification, corroboration, statuses, brief, history, save-to-resources, Research Studio UI | 1, 2 (fetcher, extraction) | 2.5–3.5 wks | Workflow D (standalone): every claim links to a stored source and verified quote; unverified claims labelled |

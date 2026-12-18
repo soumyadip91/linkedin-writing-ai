@@ -48,6 +48,8 @@ services:
     build: ./backend
     env_file: ./backend/.env
     environment: *backend-env
+    # Local object storage shared with the worker (STORAGE_BACKEND=local). Use S3 in staging and production.
+    volumes: [objects:/app/.data/objects]
     ports: ["127.0.0.1:8000:8000"]
     depends_on:
       migrate: { condition: service_completed_successfully }
@@ -59,6 +61,7 @@ services:
     env_file: ./backend/.env
     environment: *backend-env
     command: ["celery", "-A", "app.workers.tasks", "worker", "-Q", "ingest,fetch,ai,research,maintenance", "--loglevel=INFO"]
+    volumes: [objects:/app/.data/objects]
     depends_on:
       migrate: { condition: service_completed_successfully }
       redis: { condition: service_healthy }
@@ -85,3 +88,4 @@ services:
 volumes:
   pgdata:
   redisdata:
+  objects:

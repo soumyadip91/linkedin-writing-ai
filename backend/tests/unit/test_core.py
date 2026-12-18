@@ -29,6 +29,8 @@ def test_production_settings_accept_safe_values() -> None:
         cookie_secure=True,
         email_backend="smtp",
         smtp_host="smtp.example.com",
+        storage_backend="s3",
+        s3_bucket="writing-ai-prod",
         cors_origins="https://app.example.com",
         frontend_url="https://app.example.com",
         _env_file=None,
@@ -102,6 +104,8 @@ def test_custom_providers_refused_in_production(monkeypatch: pytest.MonkeyPatch)
         cookie_secure=True,
         email_backend="smtp",
         smtp_host="smtp.example.com",
+        storage_backend="s3",
+        s3_bucket="writing-ai-prod",
         cors_origins="https://app.example.com",
         _env_file=None,
     )

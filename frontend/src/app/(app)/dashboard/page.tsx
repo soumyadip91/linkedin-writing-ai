@@ -44,13 +44,16 @@ export default function DashboardPage() {
         <CardHeader>
           <CardTitle>What you can do today</CardTitle>
           <CardDescription>
-            This release sets up your account and workspace. Writing features (your writing profile, resource
-            library, research and drafting) arrive in the next releases and will appear in the navigation when they
-            are ready.
+            Your account, workspace and resource library are ready. Writing features (your writing profile, research
+            and drafting) arrive in the next releases and will appear in the navigation when they are ready.
           </CardDescription>
         </CardHeader>
         <CardContent className="text-sm">
           <ul className="list-disc space-y-1 pl-5">
+            <li>
+              Build your resource library: upload documents, import web pages and write notes, then decide how each
+              may be used.
+            </li>
             <li>Update your name, headline, industry and time zone in Settings.</li>
             <li>Choose whether your content may be used to improve the product (off by default).</li>
             <li>Review where you are signed in and sign out other devices.</li>

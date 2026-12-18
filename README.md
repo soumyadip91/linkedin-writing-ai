@@ -2,7 +2,7 @@
 
 > An AI writing platform that learns how you think, researches what matters, and writes in your voice.
 
-**Project status:** Phase 1 (Foundation) implemented: accounts and authentication, personal workspaces with database-enforced tenant isolation, durable background jobs, the AI model registry with cost metering, and the web app shell. Writing features start in Phase 2. See [docs/phase-reports/phase-1.md](docs/phase-reports/phase-1.md).
+**Project status:** Phases 1 (Foundation) and 2 (Resources) implemented. Phase 1: accounts and authentication, personal workspaces with database-enforced tenant isolation, durable background jobs, the AI model registry with cost metering, and the web app shell. Phase 2: the resource library (PDF, Word, text and Markdown uploads, SSRF-safe web page imports, notes), processing into searchable passages, hybrid keyword and semantic search, usage permissions enforced by a retrieval gateway, and the Resources UI. See [phase 1](docs/phase-reports/phase-1.md) and [phase 2](docs/phase-reports/phase-2.md) reports.
 
 ## Documentation
 
@@ -52,7 +52,9 @@ uv run celery -A app.workers.tasks worker -Q ingest,fetch,ai,research,maintenanc
 uv run celery -A app.workers.tasks beat --loglevel=INFO              # job sweeper and nightly clean-up
 ```
 
-AI features are optional in Phase 1. Without `ANTHROPIC_API_KEY`, `/api/v1/health/ready` lists text generation under `degraded_features` and nothing pretends to work.
+AI features are optional locally. Without `ANTHROPIC_API_KEY`, `/api/v1/health/ready` lists text generation under `degraded_features` and resources get no category or tag suggestions. Without `VOYAGE_API_KEY`, resources are processed and keyword-searchable but marked "Semantic indexing is not configured"; after adding the key, use **Process again** on each resource. Nothing pretends to work.
+
+Uploaded files, fetched snapshots and extracted text are stored under `backend/.data/objects` (`STORAGE_BACKEND=local`). Staging and production must use S3-compatible storage (`STORAGE_BACKEND=s3`); the app refuses to start otherwise.
 
 ### 3. Frontend (Next.js)
 
