@@ -1,3 +1,4 @@
+from app.models.account_data import DataExport
 from app.models.base import Base
 from app.models.content import (
     ContentProject,
@@ -80,6 +81,7 @@ __all__ = [
     "BackgroundJob",
     "Base",
     "ContentProject",
+    "DataExport",
     "DnaObservation",
     "DnaObservationOverride",
     "DocumentSegment",

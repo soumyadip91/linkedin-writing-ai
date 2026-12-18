@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useState, type FormEvent } from "react";
 
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -36,12 +36,14 @@ import {
   type ContentStatus,
   type ContentType,
 } from "@/lib/content";
+import { useMe, type Me } from "@/lib/auth";
 import { useResearchHistory } from "@/lib/research";
 
 type ResearchChoice = "none" | "existing" | "new";
 
 export default function StudioPage() {
   const status = useContentStatus();
+  const me = useMe();
   return (
     <div className="grid gap-6">
       <div className="grid gap-1">
@@ -56,7 +58,16 @@ export default function StudioPage() {
       {status.isError ? (
         <Alert tone="error">{errorMessage(status.error)}</Alert>
       ) : null}
-      {status.data ? <RequestForm status={status.data} /> : null}
+      {status.isPending || me.isPending ? (
+        <p role="status" className="text-sm text-muted-foreground">
+          Loading the Studio…
+        </p>
+      ) : null}
+      {status.data && me.data ? (
+        <Suspense>
+          <RequestForm status={status.data} me={me.data} />
+        </Suspense>
+      ) : null}
       <RecentDrafts />
       <Projects />
       <RunHistory />
@@ -64,18 +75,23 @@ export default function StudioPage() {
   );
 }
 
-function RequestForm({ status }: { status: ContentStatus }) {
+function RequestForm({ status, me }: { status: ContentStatus; me: Me }) {
   const router = useRouter();
+  const params = useSearchParams();
+  // Writing defaults from Settings pre-fill the form; a topic can arrive from the dashboard's quick start.
+  const defaults = me.profile;
   const modes = useModes();
   const projects = useProjects();
   const research = useResearchHistory();
   const generate = useGenerate();
   const recommend = useRecommendMode();
 
-  const [topic, setTopic] = useState("");
-  const [contentType, setContentType] = useState<ContentType>("linkedin_post");
-  const [mode, setMode] = useState("");
-  const [audience, setAudience] = useState("");
+  const [topic, setTopic] = useState(() => (params.get("topic") ?? "").slice(0, 500));
+  const [contentType, setContentType] = useState<ContentType>(
+    () => defaults.default_content_type ?? "linkedin_post",
+  );
+  const [mode, setMode] = useState(() => defaults.default_mode ?? "");
+  const [audience, setAudience] = useState(() => defaults.default_audience ?? "");
   const [objective, setObjective] = useState("");
   const [tone, setTone] = useState("");
   const [notes, setNotes] = useState("");

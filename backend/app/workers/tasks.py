@@ -13,6 +13,8 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from app.core.config import get_settings
 from app.core.db import create_worker_engine, set_system_context
 from app.core.logging import configure_logging
+from app.domain.account_data import deletion as account_deletion  # noqa: F401 - registers account purge
+from app.domain.account_data import export as account_export
 from app.domain.dna import pipeline as dna_pipeline  # noqa: F401 - registers Writing DNA handlers
 from app.domain.generation import pipeline as generation_pipeline  # noqa: F401 - registers generation handlers
 from app.domain.jobs.service import create_job, send_to_broker
@@ -51,21 +53,30 @@ def sweep_jobs() -> dict[str, int]:
     return _run(sweep)
 
 
-@celery_app.task(name="app.workers.tasks.schedule_auth_purge")
-def schedule_auth_purge() -> str:
+def _schedule_daily(job_type: str) -> str:
     async def create(maker: async_sessionmaker[AsyncSession]) -> tuple[uuid.UUID, str]:
         async with maker() as session, session.begin():
             await set_system_context(session)
             job = await create_job(
                 session,
-                job_type=AUTH_PURGE,
+                job_type=job_type,
                 queue="maintenance",
                 workspace_id=None,
                 created_by=None,
-                idempotency_key=f"{AUTH_PURGE}:{datetime.now(UTC).date().isoformat()}",
+                idempotency_key=f"{job_type}:{datetime.now(UTC).date().isoformat()}",
             )
             return job.id, job.queue
 
     job_id, queue = _run(create)
     send_to_broker(job_id, queue)
     return str(job_id)
+
+
+@celery_app.task(name="app.workers.tasks.schedule_auth_purge")
+def schedule_auth_purge() -> str:
+    return _schedule_daily(AUTH_PURGE)
+
+
+@celery_app.task(name="app.workers.tasks.schedule_export_expiry")
+def schedule_export_expiry() -> str:
+    return _schedule_daily(account_export.EXPIRE_EXPORTS)

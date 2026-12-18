@@ -1,6 +1,6 @@
 # Development Roadmap
 
-**Status:** Phase 0 approved; Phases 1 to 7 implemented (pull requests open for review)
+**Status:** Phase 0 approved; Phases 1 to 8 implemented (pull requests open for review)
 **Blueprint section covered:** 22 (Development roadmap with dependencies)
 
 ---

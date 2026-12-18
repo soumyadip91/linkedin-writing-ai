@@ -25,6 +25,11 @@ function LoginContent() {
       <CardContent className="grid gap-4">
         {notice === "reset" ? <Alert tone="success">Your password was reset. Sign in with the new one.</Alert> : null}
         {notice === "expired" ? <Alert>Your session ended. Please sign in again.</Alert> : null}
+        {notice === "deleted" ? (
+          <Alert tone="success" role="status">
+            Your account is being deleted. Your data is removed within 24 hours.
+          </Alert>
+        ) : null}
         <LoginForm
           onSuccess={() => {
             queryClient.clear();

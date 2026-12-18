@@ -43,9 +43,11 @@ Legend: **Auth** = authentication required; **Role** = additional role; **Async*
 | PUT | `/account/password` | Change password (requires current password) | |
 | GET/PUT | `/account/profile` | Display name, headline, defaults, AI data preferences | |
 | GET | `/account/sessions` · DELETE `/account/sessions/{id}` | List and revoke sessions | |
-| POST | `/account/export` | **Async** full data export | |
-| DELETE | `/account` | Schedule account deletion (re-auth required) | |
+| POST · GET | `/account/exports` | **Async** full data export (202; verified email; one at a time; 3 a day) and the list of the caller's exports | |
+| GET | `/account/exports/{id}/download` | Download a ready export (ZIP, owner only; kept 7 days) | |
+| DELETE | `/account` | Account deletion: body `{password, confirm: "DELETE"}`; signs out everywhere at once, then a background job removes the workspace, stored files and the user (202) | |
 | GET | `/account/usage` | Usage vs quota for the current period | |
+| GET | `/dashboard` | Onboarding steps, recent drafts and research, DNA, resources, learning and usage summary in one call | |
 
 ### 2.2 Documents (Writing DNA sample files)
 
@@ -145,7 +147,7 @@ The master prompt lists `/documents` separately from `/resources`. Proposed mean
 |---|---|---|
 | POST | `/feedback` | `{target_type, target_id, kind, value}`; creates learning events where applicable |
 | GET | `/library` | Unified list of projects, drafts, research briefs with filters (`type`, `status`, `q`, date range) |
-| DELETE | `/library/{id}` | Delete a library item (resolves type; soft delete for drafts) |
+| DELETE | `/library/{id}` | *Not implemented (Phase 8 decision):* the Library deletes through each type's own endpoint (`DELETE /content/{id}`, `/content/projects/{id}`, `/research/{id}`), so ownership checks and side effects stay in one place |
 
 ### 2.9 Jobs
 

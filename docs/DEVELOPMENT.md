@@ -33,7 +33,7 @@ uv run celery -A app.workers.celery_app worker -Q ingest,ai,research,fetch,maint
 cd ../frontend && pnpm install && pnpm dev # web on :3000
 # tests
 cd backend && uv run pytest
-cd frontend && pnpm test && pnpm test:e2e
+cd frontend && pnpm test && pnpm e2e   # e2e: see §3.5
 ```
 
 `docker compose up` with the `full` profile also runs API, worker, and frontend containers for a one-command start. MinIO provides S3-compatible storage locally.
@@ -94,6 +94,23 @@ flowchart LR
 ```
 
 Coverage targets: ≥ 80% lines on `domain/`, `intelligence/`, `ingestion/`, `fetcher/`; 100% of endpoints in the tenant-isolation matrix.
+
+### 3.5 Running the browser end-to-end tests (Phase 8)
+
+`frontend/e2e/` holds the Playwright suite: workflows A to H (`workflows.spec.ts`) and the responsive and accessibility pass (`responsive.spec.ts`). Every app page is checked with axe-core against the WCAG 2.0, 2.1 and 2.2 A and AA rules at 360 px and 1280 px wide, and must not scroll sideways on a phone.
+
+| Workflow | What the test does in the browser |
+|---|---|
+| A | Paste three samples, build the Writing DNA, analyse again |
+| B | Write a note resource, wait for processing, find it in the library |
+| C | As an admin, open the Skill Manager and a writing mode |
+| D | Run research and open the brief's summary and claims |
+| E | Write a draft in the Studio and open it |
+| F | Review the draft and check it again |
+| G | Rate a version; the same edit on three AI drafts creates a learning proposal (not before); approve it |
+| H | Writing defaults pre-fill the Studio, the Library filters, usage meters, a data export downloads as a ZIP, the account is deleted and can no longer sign in |
+
+`pnpm e2e` (from `frontend/`) starts both servers itself: the real API with deterministic provider doubles and an in-process job loop (`backend/tests/e2e/server.py`, port 8100, database `writing_ai_e2e`, Redis db 14), and a production build of the web app on port 3100 that proxies `/api` to it. It needs PostgreSQL and Redis running and the `writing_ai_e2e` database (created by `infrastructure/docker/postgres/init.sql`). No external service is called and no API key is needed. Set `E2E_SKIP_BUILD=1` to reuse a build made with `API_ORIGIN=http://127.0.0.1:8100`. The API server refuses to start unless `APP_ENV=test` and the database name ends in `_e2e`. CI runs the suite in the `e2e` job.
 
 ## 4. Deployment strategy (Blueprint §17)
 
