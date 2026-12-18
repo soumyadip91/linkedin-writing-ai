@@ -1,0 +1,241 @@
+# The ten writing modes and their rubrics (docs/INTELLIGENCE.md §8.5). Original content (decision D-12).
+# Skills are referenced as domain/skill. Rubric criteria are categorical (pass / needs_work / fail); no scores.
+modes:
+  - slug: thought-leadership
+    name: Thought Leadership
+    purpose: Advance an original, defensible point of view that changes how the audience thinks about a problem.
+    audience_guidance: Peers and decision makers in the writer's field who have heard the common takes and want a sharper one.
+    objectives:
+      - State one clear thesis the reader could disagree with.
+      - Support it with reasoning and evidence from real experience or sources.
+      - Leave the reader with an implication they can act on.
+    techniques: [Contrarian framing with a steelman, Specific first-hand evidence, Naming the conventional view before challenging it]
+    structures:
+      - {"name": "Thesis to implication", "steps": ["Thesis", "Reasoning", "Evidence", "Implication"]}
+      - {"name": "Contrarian resolution", "steps": ["Common belief", "Why it falls short", "Steelman", "Resolution"]}
+    editorial_requirements: [No unsupported statistics, No sweeping generalisations without qualification, One thesis per piece]
+    output_format: {"linkedin_post": {"min_words": 120, "max_words": 300}, "linkedin_article": {"min_words": 700, "max_words": 1500}}
+    skills:
+      required: [thought-leadership/thesis-development, thought-leadership/argument-construction, thought-leadership/counterarguments, thought-leadership/original-perspectives, copywriting/hook-engineering]
+      optional: [thought-leadership/evidence-integration, thought-leadership/insight-development]
+    rubric:
+      name: Thought leadership rubric
+      criteria:
+        - {"key": "thesis_clarity", "name": "Clear, arguable thesis", "blocking": true, "description": "The piece states one central claim a reasonable reader could disagree with.", "guidance": "Fail if the main point is a truism or cannot be found in one sentence."}
+        - {"key": "originality", "name": "Original angle", "description": "The angle goes beyond the common take on the topic.", "guidance": "Needs work if the piece restates widely shared advice without a new reason, example or frame."}
+        - {"key": "argument_quality", "name": "Argument quality", "blocking": true, "description": "Reasons support the thesis and follow from one another.", "guidance": "Fail on non sequiturs or reasons that support a different claim."}
+        - {"key": "evidence", "name": "Evidence", "description": "Claims are grounded in specific experience, examples or cited sources.", "guidance": "Needs work if the support is only assertion."}
+        - {"key": "counterargument", "name": "Counterargument handling", "description": "The strongest opposing view is acknowledged fairly.", "guidance": "Needs work if objections are ignored or caricatured."}
+  - slug: educational
+    name: Educational
+    purpose: Teach something useful so the reader can understand and apply it.
+    audience_guidance: Readers who want to learn a skill or concept and will judge the piece by whether they can use it.
+    objectives:
+      - Explain one idea accurately and clearly.
+      - Show it working in a concrete example.
+      - End with a step the reader can take.
+    techniques: [Known-to-new ordering, Worked examples, Analogies with stated limits, Numbered steps for procedures]
+    structures:
+      - {"name": "Problem to application", "steps": ["Problem", "Explanation", "Example", "Application"]}
+      - {"name": "Steps", "steps": ["Outcome", "Step-by-step method", "Common mistake", "Check"]}
+    editorial_requirements: [Define terms on first use, No claims beyond what the writer can support, Examples must be specific]
+    output_format: {"linkedin_post": {"min_words": 120, "max_words": 320}, "linkedin_article": {"min_words": 700, "max_words": 1800}}
+    skills:
+      required: [educational-writing/explanation-design, educational-writing/examples-and-analogies, educational-writing/actionable-takeaways, educational-writing/accuracy-and-nuance]
+      optional: [business-writing/structure-for-skimmers, educational-writing/scaffolding]
+    rubric:
+      name: Educational rubric
+      criteria:
+        - {"key": "accuracy", "name": "Accuracy", "blocking": true, "description": "Explanations and claims are correct and appropriately qualified.", "guidance": "Fail on any factual error or overstated claim."}
+        - {"key": "clarity", "name": "Clarity", "description": "A reader new to the idea can follow the explanation.", "guidance": "Needs work on undefined jargon or skipped steps."}
+        - {"key": "concrete_example", "name": "Concrete example", "description": "At least one specific example shows the idea in use.", "guidance": "Needs work if examples are hypothetical and vague."}
+        - {"key": "actionability", "name": "Actionability", "description": "The reader knows what to do next.", "guidance": "Needs work if the piece ends on theory only."}
+  - slug: storytelling
+    name: Storytelling
+    purpose: Convey an insight through a true, specific narrative.
+    audience_guidance: Professionals who relate to the situation and want the lesson without a lecture.
+    objectives:
+      - Put the reader in a specific moment.
+      - Build tension around a real problem or choice.
+      - Let the insight follow from the events.
+    techniques: [Start in the scene, Concrete sensory and situational detail, Show the turning point, Understate the lesson]
+    structures:
+      - {"name": "Turning point", "steps": ["Context", "Conflict", "Turning point", "Insight"]}
+      - {"name": "Before and after", "steps": ["How it was", "What changed", "How it is now", "Why it matters"]}
+    editorial_requirements: [Do not invent events or quotes, Keep the lesson proportionate to the story, No moralising closing paragraph]
+    output_format: {"linkedin_post": {"min_words": 150, "max_words": 350}, "linkedin_article": {"min_words": 700, "max_words": 1500}}
+    skills:
+      required: [storytelling/story-structure, storytelling/scene-development, storytelling/narrative-tension, storytelling/insight-extraction, storytelling/conflict]
+      optional: [linkedin-writing/professional-storytelling, storytelling/character-development]
+    rubric:
+      name: Storytelling rubric
+      criteria:
+        - {"key": "specific_detail", "name": "Specific scene detail", "description": "The story includes concrete details of place, people or action.", "guidance": "Needs work if the story is summarised rather than shown."}
+        - {"key": "tension", "name": "Tension", "description": "There is a problem or question that pulls the reader forward.", "guidance": "Needs work if the outcome is obvious from the start."}
+        - {"key": "earned_insight", "name": "Earned insight", "blocking": true, "description": "The lesson follows from the events told.", "guidance": "Fail if the lesson could be attached to any story."}
+        - {"key": "no_moralising", "name": "No moralising", "description": "The ending trusts the reader instead of lecturing.", "guidance": "Needs work on a closing sermon or list of morals."}
+  - slug: persuasive-copywriting
+    name: Persuasive Copywriting
+    purpose: Move a specific reader to take a specific action.
+    audience_guidance: A defined reader with a problem the offer solves; assume they are busy and sceptical.
+    objectives:
+      - Make the reader recognise their problem.
+      - Show credibly how the offer solves it.
+      - Ask for one clear action.
+    techniques: [Problem agitation without exaggeration, Proof before promise, Answer the main objection, Single call to action]
+    structures:
+      - {"name": "PAS with proof", "steps": ["Problem", "Agitation", "Solution", "Proof", "Call to action"]}
+      - {"name": "Before-after-bridge", "steps": ["Before", "After", "Bridge", "Call to action"]}
+    editorial_requirements: [Every claim about results needs proof or qualification, No false urgency or scarcity, One call to action]
+    output_format: {"linkedin_post": {"min_words": 80, "max_words": 250}}
+    skills:
+      required: [copywriting/audience-psychology, copywriting/value-proposition, copywriting/objection-handling, copywriting/cta-development, persuasive-writing/claim-and-support]
+      optional: [copywriting/hook-engineering, persuasive-writing/ethical-persuasion]
+    rubric:
+      name: Persuasive copywriting rubric
+      criteria:
+        - {"key": "audience_fit", "name": "Audience fit", "description": "The copy speaks to a specific reader's situation.", "guidance": "Needs work if it could address anyone."}
+        - {"key": "proof", "name": "Proof", "blocking": true, "description": "Claims are supported by evidence the reader can check or qualified honestly.", "guidance": "Fail on unsupported results claims."}
+        - {"key": "objection_handling", "name": "Objection handling", "description": "The main reason to say no is addressed.", "guidance": "Needs work if the obvious doubt is ignored."}
+        - {"key": "clear_cta", "name": "Clear call to action", "description": "There is one specific next step.", "guidance": "Needs work on several competing asks or a vague ask."}
+  - slug: founder-communication
+    name: Founder Communication
+    purpose: Share decisions, progress and lessons transparently with customers, team, investors or peers.
+    audience_guidance: Stakeholders who value candour and specifics over polish and hype.
+    objectives:
+      - Say plainly what happened or what was decided.
+      - Explain the reasoning, including trade-offs.
+      - Say what happens next.
+    techniques: [Bottom line first, Name trade-offs and mistakes, Specific numbers the writer is entitled to share]
+    structures:
+      - {"name": "Decision update", "steps": ["Situation", "Decision", "Reasoning", "What is next"]}
+      - {"name": "Lesson learned", "steps": ["What we expected", "What happened", "What we learned", "What we changed"]}
+    editorial_requirements: [No hype words, Do not disclose confidential figures unless the writer supplied them, Own mistakes without self-flagellation]
+    output_format: {"linkedin_post": {"min_words": 120, "max_words": 320}, "linkedin_article": {"min_words": 600, "max_words": 1400}}
+    skills:
+      required: [business-writing/bottom-line-up-front, business-writing/executive-updates, persuasive-writing/credibility-building, linkedin-writing/professional-storytelling]
+      optional: [business-writing/plain-language]
+    rubric:
+      name: Founder communication rubric
+      criteria:
+        - {"key": "candour", "name": "Candour", "description": "Problems and trade-offs are stated plainly.", "guidance": "Needs work if only good news is told."}
+        - {"key": "specificity", "name": "Specificity", "description": "Concrete decisions, dates or numbers replace vague statements.", "guidance": "Needs work on generic progress language."}
+        - {"key": "credibility", "name": "Credibility", "blocking": true, "description": "Claims are proportionate and verifiable.", "guidance": "Fail on unverifiable boasts."}
+        - {"key": "no_hype", "name": "No hype", "description": "The tone is confident without superlatives.", "guidance": "Needs work on hype words and exclamation-driven energy."}
+  - slug: analytical
+    name: Analytical
+    purpose: Interpret evidence rigorously to reach a justified conclusion.
+    audience_guidance: Readers who will check the reasoning and want limitations stated.
+    objectives:
+      - Present the evidence and where it comes from.
+      - Interpret it without overreaching.
+      - State the conclusion and its limits.
+    techniques: [Separate observation from interpretation, Consider alternative explanations, Quantify uncertainty]
+    structures:
+      - {"name": "Evidence chain", "steps": ["Observation", "Evidence", "Interpretation", "Conclusion"]}
+      - {"name": "Competing explanations", "steps": ["Question", "Explanations considered", "Evidence for each", "Best explanation and limits"]}
+    editorial_requirements: [Every number has a source, Correlation is not stated as causation, Limitations are explicit]
+    output_format: {"linkedin_post": {"min_words": 150, "max_words": 350}, "linkedin_article": {"min_words": 800, "max_words": 2000}}
+    skills:
+      required: [thought-leadership/evidence-integration, thought-leadership/critical-reasoning, persuasive-writing/claim-and-support, educational-writing/accuracy-and-nuance]
+      optional: [thought-leadership/industry-analysis]
+    rubric:
+      name: Analytical rubric
+      criteria:
+        - {"key": "evidence_quality", "name": "Evidence quality", "blocking": true, "description": "Evidence is sourced, relevant and sufficient for the conclusion.", "guidance": "Fail on unsourced figures."}
+        - {"key": "reasoning", "name": "Reasoning", "blocking": true, "description": "The interpretation follows from the evidence.", "guidance": "Fail on causal claims from correlation alone."}
+        - {"key": "alternatives", "name": "Alternative explanations", "description": "Plausible alternatives are considered.", "guidance": "Needs work if only one explanation is entertained."}
+        - {"key": "limitations", "name": "Limitations stated", "description": "The piece states what the evidence cannot show.", "guidance": "Needs work if limitations are absent."}
+  - slug: personal-branding
+    name: Personal Branding
+    purpose: Build a clear, credible professional identity around what the writer knows and cares about.
+    audience_guidance: The people the writer wants to be known by, such as peers, clients or hiring managers.
+    objectives:
+      - Connect a real moment to the writer's expertise or values.
+      - Make it relevant to the reader, not only to the writer.
+      - Sound like the writer.
+    techniques: [Moment to lesson to relevance, Specific credentials shown through work, Consistent themes over time]
+    structures:
+      - {"name": "Moment to relevance", "steps": ["Moment", "Lesson", "Relevance to the audience"]}
+      - {"name": "Point of view", "steps": ["What I believe", "Why", "What it means for you"]}
+    editorial_requirements: [No humblebrag framing, Claims about the writer must come from the writer, Relevance to the reader is explicit]
+    output_format: {"linkedin_post": {"min_words": 100, "max_words": 300}}
+    skills:
+      required: [linkedin-writing/personal-branding, linkedin-writing/professional-positioning, linkedin-writing/audience-relevance, brand-communication/brand-voice]
+      optional: [linkedin-writing/professional-storytelling]
+    rubric:
+      name: Personal branding rubric
+      criteria:
+        - {"key": "authenticity", "name": "Authenticity", "blocking": true, "description": "Content reflects the writer's real experience and voice.", "guidance": "Fail if it invents experiences or credentials."}
+        - {"key": "specificity", "name": "Specificity", "description": "Concrete details distinguish the writer from others.", "guidance": "Needs work on generic self-description."}
+        - {"key": "relevance", "name": "Relevance to audience", "description": "The reader gets something useful.", "guidance": "Needs work if the piece is only about the writer."}
+        - {"key": "voice", "name": "Voice", "description": "The piece sounds like the writer's profile.", "guidance": "Needs work on drift from the writer's established style."}
+  - slug: editorial
+    name: Editorial
+    purpose: Offer a clear opinion on news or industry events.
+    audience_guidance: Informed readers following the same events who want a thoughtful stance, not a recap.
+    objectives:
+      - Tie the piece to a specific, recent event.
+      - Take a clear stance.
+      - Argue it fairly and draw the implication.
+    techniques: [News hook in the first line, Stance before summary, Fair representation of other views]
+    structures:
+      - {"name": "Hook to implication", "steps": ["News hook", "Stance", "Argument", "Implication"]}
+    editorial_requirements: [Facts about the event must be sourced, Separate reporting from opinion, Fair to people named]
+    output_format: {"linkedin_post": {"min_words": 120, "max_words": 320}, "linkedin_article": {"min_words": 700, "max_words": 1500}}
+    skills:
+      required: [thought-leadership/thesis-development, thought-leadership/industry-analysis, persuasive-writing/framing, thought-leadership/counterarguments]
+      optional: [copywriting/hook-engineering]
+    rubric:
+      name: Editorial rubric
+      criteria:
+        - {"key": "timeliness", "name": "Timeliness", "description": "The piece is anchored to a specific current event.", "guidance": "Needs work if the event is vague."}
+        - {"key": "stance_clarity", "name": "Stance clarity", "blocking": true, "description": "The writer's position is unmistakable.", "guidance": "Fail if the piece only summarises."}
+        - {"key": "fairness", "name": "Fairness", "description": "Other views and named parties are represented accurately.", "guidance": "Needs work on straw men."}
+        - {"key": "factual_basis", "name": "Factual basis", "blocking": true, "description": "Facts about the event are accurate and sourced.", "guidance": "Fail on unsourced or wrong facts."}
+  - slug: creative
+    name: Creative
+    purpose: Express an idea in an unconventional, crafted way.
+    audience_guidance: Readers who enjoy language and will reward surprise and craft.
+    objectives:
+      - Surprise the reader with form or language.
+      - Keep the piece coherent.
+      - Leave an image or line that stays with the reader.
+    techniques: [Constraint as engine, Concrete imagery, Rhythm variation, Subtext over statement]
+    structures:
+      - {"name": "Free form with constraint", "steps": ["Choose a constraint", "Develop within it", "Land the final image"]}
+    editorial_requirements: [Coherence over randomness, No forced quirkiness, Professional context respected]
+    output_format: {"linkedin_post": {"min_words": 60, "max_words": 300}}
+    skills:
+      required: [creative-writing/voice-and-surprise, creative-writing/imagery, creative-writing/rhythm-and-sound, creative-writing/subtext]
+      optional: [creative-writing/constraint-play]
+    rubric:
+      name: Creative rubric
+      criteria:
+        - {"key": "voice", "name": "Voice", "description": "Distinctive word choice and perspective.", "guidance": "Needs work if the language is generic."}
+        - {"key": "surprise", "name": "Surprise", "description": "At least one choice the reader did not expect.", "guidance": "Needs work if every move is predictable."}
+        - {"key": "craft", "name": "Craft", "description": "Images, rhythm and form are deliberate.", "guidance": "Needs work on loose or flat sentences."}
+        - {"key": "coherence", "name": "Coherence", "blocking": true, "description": "The piece holds together and lands a meaning.", "guidance": "Fail if the reader cannot tell what it is about."}
+  - slug: marketing-growth
+    name: Marketing and Growth
+    purpose: Drive awareness or demand ethically by delivering value first.
+    audience_guidance: Potential customers who have not asked to be sold to and will scroll past anything that feels like an ad.
+    objectives:
+      - Give the reader something useful in the post itself.
+      - Connect it credibly to the offer.
+      - Invite a proportionate next step.
+    techniques: [Value before pitch, Proof from real customers the writer can cite, Soft call to action]
+    structures:
+      - {"name": "Value then proof", "steps": ["Hook", "Value", "Proof", "Call to action"]}
+    editorial_requirements: [No fabricated testimonials or results, No false urgency, Disclose commercial intent where relevant]
+    output_format: {"linkedin_post": {"min_words": 100, "max_words": 280}}
+    skills:
+      required: [copywriting/value-proposition, copywriting/conversion-writing, persuasive-writing/ethical-persuasion, copywriting/cta-development, content-strategy/audience-definition]
+      optional: [linkedin-writing/formatting]
+    rubric:
+      name: Marketing and growth rubric
+      criteria:
+        - {"key": "value_clarity", "name": "Value clarity", "description": "The reader can say what they gain.", "guidance": "Needs work if the benefit is abstract."}
+        - {"key": "claim_integrity", "name": "Claim integrity", "blocking": true, "description": "Results and testimonials are real and qualified.", "guidance": "Fail on fabricated or unverifiable claims."}
+        - {"key": "value_first", "name": "Value first", "description": "The post is useful even if the reader never buys.", "guidance": "Needs work if it is only a pitch."}
+        - {"key": "cta", "name": "Call to action", "description": "The next step is clear and proportionate.", "guidance": "Needs work on pushy or missing calls to action."}

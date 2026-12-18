@@ -8,7 +8,7 @@ from contextlib import asynccontextmanager
 from fastapi import APIRouter, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api.v1 import account, auth, dna, health, jobs, resources
+from app.api.v1 import account, auth, dna, health, jobs, mastery, resources
 from app.core.config import get_settings
 from app.core.csrf import CsrfMiddleware
 from app.core.db import get_engine
@@ -51,7 +51,7 @@ def create_app() -> FastAPI:
     app.add_middleware(RequestContextMiddleware, hsts=settings.cookie_secure)
 
     v1 = APIRouter(prefix="/api/v1")
-    for module in (auth, account, jobs, resources, dna, health):
+    for module in (auth, account, jobs, resources, dna, mastery, health):
         v1.include_router(module.router)
     app.include_router(v1)
     return app

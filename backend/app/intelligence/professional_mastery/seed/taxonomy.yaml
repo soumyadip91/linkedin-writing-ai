@@ -1,0 +1,109 @@
+# Professional Writing Mastery taxonomy: the ten domains from the product brief and their skills.
+# Original content written for this product (decision D-12). Slugs are stable keys; do not rename them.
+domains:
+  - slug: copywriting
+    name: Copywriting
+    description: Writing that earns attention and moves a specific reader to a specific action.
+    skills:
+      - {"slug": "hook-engineering", "name": "Hook engineering", "description": "Opening lines that earn the next line."}
+      - {"slug": "headline-development", "name": "Headline development", "description": "Titles and first lines that promise a specific payoff."}
+      - {"slug": "audience-psychology", "name": "Audience psychology", "description": "Understanding what the reader wants, fears and already believes."}
+      - {"slug": "value-proposition", "name": "Value proposition", "description": "Stating what the reader gets, concretely and credibly."}
+      - {"slug": "persuasion", "name": "Persuasion", "description": "Ethical techniques that make a case easier to accept."}
+      - {"slug": "objection-handling", "name": "Objection handling", "description": "Answering the doubts a reader will raise before they raise them."}
+      - {"slug": "conversion-writing", "name": "Conversion writing", "description": "Copy whose job is a measurable next step."}
+      - {"slug": "cta-development", "name": "CTA development", "description": "Calls to action that are clear, specific and proportionate."}
+      - {"slug": "editorial-refinement", "name": "Editorial refinement", "description": "Cutting and sharpening copy after the first draft."}
+  - slug: storytelling
+    name: Storytelling
+    description: Conveying meaning through characters, events and change.
+    skills:
+      - {"slug": "narrative-construction", "name": "Narrative construction", "description": "Choosing which events to tell and in what order."}
+      - {"slug": "character-development", "name": "Character development", "description": "Making the people in a story specific and believable."}
+      - {"slug": "conflict", "name": "Conflict", "description": "The problem, obstacle or tension that makes a story worth following."}
+      - {"slug": "emotional-progression", "name": "Emotional progression", "description": "How the reader's feelings move through the piece."}
+      - {"slug": "scene-development", "name": "Scene development", "description": "Concrete moments with place, action and detail."}
+      - {"slug": "narrative-tension", "name": "Narrative tension", "description": "Questions the reader wants answered."}
+      - {"slug": "story-structure", "name": "Story structure", "description": "Shapes that organise a story from setup to resolution."}
+      - {"slug": "insight-extraction", "name": "Insight extraction", "description": "Drawing a lesson the story has actually earned."}
+  - slug: thought-leadership
+    name: Thought Leadership
+    description: Advancing original, defensible points of view that help a professional audience think better.
+    skills:
+      - {"slug": "original-perspectives", "name": "Original perspectives", "description": "Finding angles the audience has not already heard."}
+      - {"slug": "thesis-development", "name": "Thesis development", "description": "Stating a clear, arguable central claim."}
+      - {"slug": "argument-construction", "name": "Argument construction", "description": "Building reasons that actually support the thesis."}
+      - {"slug": "critical-reasoning", "name": "Critical reasoning", "description": "Testing claims, assumptions and inferences."}
+      - {"slug": "evidence-integration", "name": "Evidence integration", "description": "Using data, examples and sources honestly and effectively."}
+      - {"slug": "counterarguments", "name": "Counterarguments", "description": "Engaging the strongest opposing view."}
+      - {"slug": "industry-analysis", "name": "Industry analysis", "description": "Interpreting trends and events in a field."}
+      - {"slug": "insight-development", "name": "Insight development", "description": "Turning observations into useful, non-obvious conclusions."}
+  - slug: persuasive-writing
+    name: Persuasive Writing
+    description: Building a case that changes what a reader believes or decides.
+    skills:
+      - {"slug": "claim-and-support", "name": "Claim and support", "description": "Pairing every claim with adequate support."}
+      - {"slug": "credibility-building", "name": "Credibility building", "description": "Earning the reader's trust in the writer."}
+      - {"slug": "framing", "name": "Framing", "description": "Choosing the lens through which a situation is seen."}
+      - {"slug": "logical-appeal", "name": "Logical appeal", "description": "Reasoning the reader can follow and check."}
+      - {"slug": "emotional-appeal", "name": "Emotional appeal", "description": "Engaging feeling honestly and in proportion."}
+      - {"slug": "ethical-persuasion", "name": "Ethical persuasion", "description": "Persuading without manipulation or deception."}
+  - slug: business-writing
+    name: Business Writing
+    description: Clear, efficient writing that helps colleagues understand and decide.
+    skills:
+      - {"slug": "clarity-and-concision", "name": "Clarity and concision", "description": "Saying exactly what is meant in as few words as needed."}
+      - {"slug": "bottom-line-up-front", "name": "Bottom line up front", "description": "Leading with the conclusion or the ask."}
+      - {"slug": "structure-for-skimmers", "name": "Structure for skimmers", "description": "Making text easy to scan and navigate."}
+      - {"slug": "executive-updates", "name": "Executive updates", "description": "Status and progress reporting for busy readers."}
+      - {"slug": "decision-memos", "name": "Decision memos", "description": "Framing options and recommendations for a decision."}
+      - {"slug": "plain-language", "name": "Plain language", "description": "Replacing jargon and abstraction with everyday words."}
+  - slug: content-strategy
+    name: Content Strategy
+    description: Planning what to publish, for whom and why, over time.
+    skills:
+      - {"slug": "audience-definition", "name": "Audience definition", "description": "Knowing precisely who the content is for."}
+      - {"slug": "content-pillars", "name": "Content pillars", "description": "A small set of themes that organise what you publish."}
+      - {"slug": "idea-generation", "name": "Idea generation", "description": "Sourcing topics worth writing about."}
+      - {"slug": "repurposing", "name": "Repurposing", "description": "Adapting one idea across formats without diluting it."}
+      - {"slug": "consistency-and-cadence", "name": "Consistency and cadence", "description": "Publishing rhythm that is sustainable."}
+      - {"slug": "measuring-what-matters", "name": "Measuring what matters", "description": "Judging content by the outcomes it is meant to create."}
+  - slug: brand-communication
+    name: Brand Communication
+    description: Expressing a person's or organisation's identity consistently.
+    skills:
+      - {"slug": "brand-voice", "name": "Brand voice", "description": "A recognisable, consistent way of sounding."}
+      - {"slug": "positioning", "name": "Positioning", "description": "The specific place a brand occupies in the reader's mind."}
+      - {"slug": "messaging-hierarchy", "name": "Messaging hierarchy", "description": "Which messages come first and which support them."}
+      - {"slug": "tone-adaptation", "name": "Tone adaptation", "description": "Adjusting tone to context while keeping the voice."}
+      - {"slug": "brand-consistency", "name": "Brand consistency", "description": "Keeping claims, terms and style aligned across pieces."}
+  - slug: educational-writing
+    name: Educational Writing
+    description: Writing that helps a reader understand and apply something new.
+    skills:
+      - {"slug": "explanation-design", "name": "Explanation design", "description": "Ordering an explanation from known to new."}
+      - {"slug": "examples-and-analogies", "name": "Examples and analogies", "description": "Concrete illustrations that make ideas usable."}
+      - {"slug": "scaffolding", "name": "Scaffolding", "description": "Breaking a complex idea into manageable steps."}
+      - {"slug": "actionable-takeaways", "name": "Actionable takeaways", "description": "Leaving the reader with something they can do."}
+      - {"slug": "accuracy-and-nuance", "name": "Accuracy and nuance", "description": "Being correct and honest about limits."}
+  - slug: creative-writing
+    name: Creative Writing
+    description: Expressive writing that uses language itself as part of the meaning.
+    skills:
+      - {"slug": "imagery", "name": "Imagery", "description": "Concrete sensory detail."}
+      - {"slug": "voice-and-surprise", "name": "Voice and surprise", "description": "Distinctive choices that defy the reader's expectation."}
+      - {"slug": "constraint-play", "name": "Constraint play", "description": "Using formal limits to generate ideas."}
+      - {"slug": "rhythm-and-sound", "name": "Rhythm and sound", "description": "How sentences sound and move."}
+      - {"slug": "subtext", "name": "Subtext", "description": "Meaning carried beneath what is said directly."}
+  - slug: linkedin-writing
+    name: LinkedIn-Specific Writing
+    description: Writing for a professional feed where readers decide in a line whether to keep reading.
+    skills:
+      - {"slug": "platform-appropriate-communication", "name": "Platform-appropriate communication", "description": "Norms and expectations of a professional network."}
+      - {"slug": "professional-positioning", "name": "Professional positioning", "description": "Being known for something specific."}
+      - {"slug": "audience-relevance", "name": "Audience relevance", "description": "Making each post useful to the people you want to reach."}
+      - {"slug": "personal-branding", "name": "Personal branding", "description": "A credible, consistent professional identity."}
+      - {"slug": "linkedin-thought-leadership", "name": "Thought leadership on LinkedIn", "description": "Points of view sized for a feed."}
+      - {"slug": "formatting", "name": "Formatting", "description": "Line breaks, length, lists and visual rhythm in the feed."}
+      - {"slug": "professional-storytelling", "name": "Professional storytelling", "description": "Work stories that carry a useful lesson."}
+      - {"slug": "linkedin-content-strategy", "name": "Content strategy on LinkedIn", "description": "What to post, how often and why, on this platform."}

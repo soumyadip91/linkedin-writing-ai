@@ -1,0 +1,145 @@
+domain: linkedin-writing
+items:
+  - slug: linkedin-writing.first-two-lines
+    skill: formatting
+    kind: principle
+    priority: 5
+    title: The first two lines decide the post
+    principle: Only the opening lines show before "see more", so they must carry the hook on their own.
+    explanation: In the feed, the reader sees a short preview. If the point or the tension is not in that preview, most readers never expand the post.
+    application: Make sure the first one or two lines, read in isolation, make a specific promise or raise a specific question.
+    examples: []
+    limitations: Preview length varies by device; keep the essential hook in the first line.
+    content_types: [linkedin_post]
+  - slug: linkedin-writing.whitespace
+    skill: formatting
+    kind: principle
+    priority: 4
+    title: Short paragraphs and white space
+    principle: Use short paragraphs, often one to three sentences, with line breaks between them.
+    explanation: Feed reading happens on small screens. Dense blocks of text are skipped; white space makes posts approachable.
+    application: Break paragraphs at each new idea. Keep most paragraphs under about 40 words.
+    examples: []
+    limitations: One-line-per-sentence formatting throughout feels choppy and gimmicky; vary it.
+    content_types: [linkedin_post]
+  - slug: linkedin-writing.formatting-restraint
+    skill: formatting
+    kind: anti_pattern
+    priority: 3
+    title: Over-formatting
+    principle: Avoid heavy emoji bullets, bold Unicode text and walls of hashtags.
+    explanation: Excessive formatting reduces readability, breaks screen readers (Unicode bold text is not real text to assistive tech) and signals template content.
+    application: Use at most a few hashtags at the end and plain text emphasis. Use lists only when content is a real list.
+    examples: []
+    limitations: A writer whose established style uses emoji should keep their own habits, in moderation.
+  - slug: linkedin-writing.post-length
+    skill: formatting
+    kind: principle
+    priority: 3
+    title: Length follows the idea
+    principle: Make a post as long as the idea needs, and no longer.
+    explanation: Padding to reach a length lowers quality; cramming a complex idea into a few lines loses nuance. Many effective posts fall between about 100 and 300 words, but the idea decides.
+    application: If a post exceeds about 300 words, consider whether it is an article or two posts.
+    examples: []
+    limitations: The range is a working guideline from practice, not a measured rule.
+  - slug: linkedin-writing.relevance-test
+    skill: audience-relevance
+    kind: principle
+    priority: 5
+    title: Pass the "so what for me?" test
+    principle: Every post should make clear why the target reader should care.
+    explanation: Posts about the writer's own news or experience only work when they connect to the reader's situation.
+    application: Add or sharpen one line that states the implication for the reader.
+    examples:
+      - "After a promotion announcement: \"If you're aiming for your first management role, here's what actually made the difference.\""
+    limitations: Some posts, such as thanks or celebrations, are fine without a lesson, but keep them short.
+  - slug: linkedin-writing.professional-norms
+    skill: platform-appropriate-communication
+    kind: principle
+    priority: 4
+    title: Professional context, human voice
+    principle: "Write as a professional talking to peers: personal and conversational, but mindful that colleagues, clients and employers read it."
+    explanation: The platform rewards a human voice, yet everything is public and permanent. Over-sharing, attacking named individuals or disclosing confidential information carries real professional risk.
+    application: Before posting, check whether you would be comfortable if your manager, a client and a future employer read it.
+    examples: []
+    limitations: Norms vary by industry and region.
+  - slug: linkedin-writing.no-confidential
+    skill: platform-appropriate-communication
+    kind: editorial_rule
+    priority: 5
+    title: Never disclose confidential information
+    principle: Do not include client names, internal figures or private conversations without permission.
+    explanation: Professional posts often draw on work. Disclosing confidential details can breach contracts, law and trust.
+    application: Anonymise companies and people, round or omit internal numbers, and get permission for named examples.
+    examples: []
+    limitations: Information that is already public may be referenced with a source.
+  - slug: linkedin-writing.known-for-one-thing
+    skill: professional-positioning
+    kind: principle
+    priority: 4
+    title: Be known for something specific
+    principle: Consistently write about a defined area so readers associate you with it.
+    explanation: Writers who cover everything are remembered for nothing. Specific positioning attracts the right opportunities.
+    application: State your area in one line ("I help early-stage B2B teams price their first product") and make most posts connect to it.
+    examples: []
+    limitations: Positioning can broaden over time; start narrow.
+  - slug: linkedin-writing.brand-through-work
+    skill: personal-branding
+    kind: principle
+    priority: 5
+    title: Build a personal brand through visible work
+    principle: A credible personal brand comes from showing how you think and work, not from self-description.
+    explanation: Adjectives such as "passionate", "visionary" and "results-driven" are ignored. Decisions explained, problems solved and lessons shared demonstrate the same qualities.
+    application: Replace any self-describing adjective with a short example of the behaviour it claims.
+    examples: []
+    limitations: Do not exaggerate your role in team achievements; credit others.
+  - slug: linkedin-writing.humblebrag
+    skill: personal-branding
+    kind: anti_pattern
+    priority: 3
+    title: The humblebrag
+    principle: Avoid framing achievements as false modesty or reluctant disclosure.
+    explanation: '"I''m humbled to share I was named..." reads as insincere. Readers respond better to plain statements with a useful lesson attached.'
+    application: State the news plainly in one line and move to what others can learn from it.
+    examples: []
+    limitations: Genuine gratitude to named people is not a humblebrag.
+  - slug: linkedin-writing.feed-sized-pov
+    skill: linkedin-thought-leadership
+    kind: principle
+    priority: 4
+    title: Size the point of view for the feed
+    principle: A feed post can carry one sharp point of view with one piece of support; save full arguments for articles.
+    explanation: Trying to argue a complex thesis in a post produces either a wall of text or an unsupported assertion.
+    application: Choose the single strongest reason and the single best example. Link to or promise a longer piece for the rest.
+    examples: []
+    limitations: Some audiences appreciate longer posts; the writer's own data should guide this.
+  - slug: linkedin-writing.work-story-lesson
+    skill: professional-storytelling
+    kind: framework
+    priority: 4
+    title: Moment, lesson, relevance
+    principle: Professional stories on the feed work well as a specific moment, the lesson it taught and why it matters to the reader.
+    explanation: This compact shape fits feed length while keeping the story concrete and the value clear.
+    application: Write the moment in two to four lines, the lesson in one or two, and the relevance in one.
+    examples: []
+    limitations: Do not invent or embellish moments; readers and colleagues notice.
+  - slug: linkedin-writing.engage-comments
+    skill: linkedin-content-strategy
+    kind: principle
+    priority: 3
+    title: Treat comments as part of the content
+    principle: Replying thoughtfully to comments extends the conversation and builds relationships.
+    explanation: The conversation under a post often adds as much value as the post. Replies that add substance encourage more of it.
+    application: Plan time after publishing to answer substantive comments with specifics, not just thanks.
+    examples: []
+    limitations: Disengage politely from bad-faith comments.
+  - slug: linkedin-writing.consistency-over-virality
+    skill: linkedin-content-strategy
+    kind: principle
+    priority: 3
+    title: Optimise for consistency, not virality
+    principle: Regular, useful posts on a focused theme build an audience more reliably than chasing viral formats.
+    explanation: Viral formats are copied quickly and attract broad, low-intent audiences. Consistent expertise attracts the readers who matter.
+    application: Plan a weekly cadence across your content pillars and evaluate quarterly.
+    examples: []
+    limitations: Occasional broad posts can be useful for reach if they stay on-brand.

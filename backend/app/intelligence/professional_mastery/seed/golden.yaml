@@ -1,0 +1,17 @@
+# Retrieval regression set (Workflow C): each request must surface the listed items in the top k.
+# A publish is blocked when mean recall drops beyond the configured tolerance or below the floor.
+queries:
+  - {query: "Write a contrarian post arguing that most teams should cut interview rounds", mode: thought-leadership, expect: [thought-leadership.arguable-thesis, thought-leadership.steelman]}
+  - {query: "How do I open a LinkedIn post so people click see more", mode: null, expect: [linkedin-writing.first-two-lines, copywriting.hook-specific-tension]}
+  - {query: "Tell the story of a project that failed and what I learned", mode: storytelling, expect: [storytelling.turning-point-structure, storytelling.earned-insight]}
+  - {query: "Explain a technical concept to beginners with an example", mode: educational, expect: [educational-writing.concrete-example, educational-writing.known-to-new]}
+  - {query: "Post promoting our new product with a call to action", mode: persuasive-copywriting, expect: [copywriting.cta-specific-proportionate, copywriting.value-prop-concrete]}
+  - {query: "Founder update announcing a delayed launch and the decision behind it", mode: founder-communication, expect: [business-writing.bluf, business-writing.status-update-format]}
+  - {query: "Analyse a trend with data and statistics without overclaiming", mode: analytical, expect: [thought-leadership.evidence-traceable, thought-leadership.correlation-causation]}
+  - {query: "Build my personal brand as an expert without sounding boastful", mode: personal-branding, expect: [linkedin-writing.brand-through-work, linkedin-writing.humblebrag]}
+  - {query: "Opinion piece on industry news this week", mode: editorial, expect: [thought-leadership.industry-signal-noise]}
+  - {query: "Playful creative post using an unusual format or constraint", mode: creative, expect: [creative-writing.constraint-engine]}
+  - {query: "Marketing post that drives demand without fake urgency", mode: marketing-growth, expect: [persuasive-writing.no-manipulation]}
+  - {query: "Remove jargon and corporate buzzwords from my draft", mode: null, expect: [business-writing.plain-language, business-writing.corporate-cliche]}
+  - {query: "Answer the objections a sceptical buyer will have", mode: persuasive-copywriting, expect: [copywriting.objection-preempt]}
+  - {query: "How many hashtags and emoji should a post use", mode: null, expect: [linkedin-writing.formatting-restraint]}

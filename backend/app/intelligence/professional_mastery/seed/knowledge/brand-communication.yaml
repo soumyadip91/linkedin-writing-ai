@@ -1,0 +1,63 @@
+domain: brand-communication
+items:
+  - slug: brand-communication.voice-attributes
+    skill: brand-voice
+    kind: framework
+    priority: 4
+    title: Define voice as attributes with boundaries
+    principle: Describe a voice with three or four attributes, each with what it is and what it is not.
+    explanation: '"Friendly" alone is ambiguous. "Friendly, not flippant" or "confident, not arrogant" gives writers a usable boundary.'
+    application: For each attribute write a "we are / we are not" pair and one example sentence.
+    examples:
+      - "Direct, not blunt. Curious, not academic. Warm, not gushing."
+    limitations: Voice attributes should come from the writer's real way of speaking, not aspiration alone.
+  - slug: brand-communication.voice-consistency
+    skill: brand-voice
+    kind: principle
+    priority: 4
+    title: Voice stays, tone adapts
+    principle: Keep the voice constant across pieces while adjusting tone to the situation.
+    explanation: Voice is who you are; tone is how you respond to a context. A product launch and an outage apology should sound like the same writer, at different temperatures.
+    application: Before writing sensitive pieces, decide which voice attributes to dial down rather than abandon.
+    examples: []
+    limitations: Extreme situations such as crises may require a more formal register than usual.
+  - slug: brand-communication.positioning-statement
+    skill: positioning
+    kind: framework
+    priority: 4
+    title: Positioning statement
+    principle: Positioning states for whom, what problem, what you offer and how it differs from the alternative.
+    explanation: Clear positioning makes it obvious what to write about and what to leave out, and helps readers remember the writer or company.
+    application: Complete "For [audience] who [problem], [name] is the [category] that [key difference], unlike [alternative]." Use it to check new content.
+    examples: []
+    limitations: The statement is an internal tool, not copy to publish verbatim.
+  - slug: brand-communication.message-hierarchy
+    skill: messaging-hierarchy
+    kind: principle
+    priority: 3
+    title: One primary message, few supporting ones
+    principle: Rank messages so the most important is said first and most often, with two or three supporting messages.
+    explanation: When everything is emphasised, nothing is remembered. A hierarchy keeps communication focused across channels.
+    application: List all messages; choose one primary and at most three supporting. Every piece should reinforce the primary message.
+    examples: []
+    limitations: Hierarchies change with strategy; revisit them periodically.
+  - slug: brand-communication.tone-for-bad-news
+    skill: tone-adaptation
+    kind: principle
+    priority: 3
+    title: Lower the energy for bad news
+    principle: When communicating problems, be plain, specific and accountable; remove promotional language.
+    explanation: Upbeat or spun language during bad news reads as evasive and damages trust more than the problem itself.
+    application: Say what happened, who is affected, what you are doing and when you will update again.
+    examples: []
+    limitations: Legal or regulatory constraints may limit what can be said; say what you can.
+  - slug: brand-communication.consistent-terms
+    skill: brand-consistency
+    kind: editorial_rule
+    priority: 3
+    title: Use the same names for the same things
+    principle: Refer to products, features and concepts with consistent names across all content.
+    explanation: Varying names for the same thing confuses readers and suggests different things exist.
+    application: Keep a short glossary of preferred terms and check drafts against it.
+    examples: []
+    limitations: Synonyms are fine for common words; consistency matters for named things.

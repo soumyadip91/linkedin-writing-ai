@@ -1,0 +1,86 @@
+domain: educational-writing
+items:
+  - slug: educational-writing.known-to-new
+    skill: explanation-design
+    kind: principle
+    priority: 5
+    title: Move from known to new
+    principle: Anchor each new idea to something the reader already understands before adding detail.
+    explanation: Learners connect new information to existing knowledge. Starting from the unfamiliar forces them to hold ideas without a place to put them.
+    application: Begin the explanation with a familiar situation or concept, then introduce the new idea as a change or extension of it.
+    examples:
+      - "\"You already prioritise your inbox by sender. A product backlog works the same way, with one difference...\""
+    limitations: The familiar anchor must actually be familiar to this audience.
+  - slug: educational-writing.problem-explanation-example-application
+    skill: explanation-design
+    kind: framework
+    priority: 4
+    title: Problem, explanation, example, application
+    principle: Teach by stating a problem, explaining the idea that solves it, showing it in an example and telling the reader how to apply it.
+    explanation: Starting with the problem gives the explanation a purpose; the example proves it works; the application turns understanding into action.
+    application: Use one short paragraph per stage for a post, or a section per stage for an article.
+    examples: []
+    limitations: Some topics, such as concepts without a single problem, suit other structures.
+  - slug: educational-writing.concrete-example
+    skill: examples-and-analogies
+    kind: principle
+    priority: 5
+    title: Show the idea working in a concrete example
+    principle: Every abstract point should be followed by a specific example with real or realistic details.
+    explanation: Abstract advice is easy to agree with and hard to apply. A concrete example shows what the idea looks like in practice and reveals edge cases.
+    application: After each principle, add "For example," followed by a specific situation, numbers or a short before and after.
+    examples:
+      - "\"Write shorter emails\" becomes a 120-word email cut to 40 words, shown side by side."
+    limitations: Examples must be accurate; label hypothetical ones.
+  - slug: educational-writing.analogy-limits
+    skill: examples-and-analogies
+    kind: principle
+    priority: 3
+    title: State where an analogy breaks
+    principle: Use analogies to build intuition, and say where they stop applying.
+    explanation: Analogies help understanding but readers may over-extend them and draw wrong conclusions.
+    application: After an analogy, add one sentence on its limit.
+    examples:
+      - "\"A cache is like a notepad on your desk, though unlike a notepad, it can be wiped without warning.\""
+    limitations: Very short posts may not have room; choose analogies that rarely mislead.
+  - slug: educational-writing.small-steps
+    skill: scaffolding
+    kind: principle
+    priority: 4
+    title: Break complex ideas into ordered steps
+    principle: Present a complex process as a short sequence of steps, each building on the previous one.
+    explanation: Working memory is limited. Steps reduce cognitive load and help readers check their progress.
+    application: Number the steps, keep each to one action and say what success looks like at the end.
+    examples: []
+    limitations: Not everything is a procedure; forcing a list onto a nuanced idea can oversimplify.
+  - slug: educational-writing.actionable-ending
+    skill: actionable-takeaways
+    kind: principle
+    priority: 5
+    title: End with a next step the reader can take today
+    principle: Educational content should finish with one specific action the reader can take soon.
+    explanation: Readers remember and value what they apply. A clear next step converts understanding into practice.
+    application: Close with an instruction that includes what to do, when and roughly how long it takes.
+    examples:
+      - "\"This week, pick one recurring meeting and replace it with a written update. Compare the outcomes after two weeks.\""
+    limitations: The action must be realistic for the defined reader.
+  - slug: educational-writing.accuracy-first
+    skill: accuracy-and-nuance
+    kind: editorial_rule
+    priority: 5
+    title: Accuracy before simplicity
+    principle: Simplify the explanation, never the facts.
+    explanation: Oversimplified claims that are wrong spread quickly and damage the writer's authority with experts who notice.
+    application: For each simplification ask whether an expert would call it wrong or merely simplified. Rewrite anything that is wrong.
+    examples: []
+    limitations: Some simplification is unavoidable; flag it with a phrase like "roughly" or "in most cases".
+  - slug: educational-writing.state-exceptions
+    skill: accuracy-and-nuance
+    kind: principle
+    priority: 3
+    title: Name the important exception
+    principle: When advice has an important exception, state it briefly.
+    explanation: Readers trust guidance that acknowledges its limits, and it prevents misapplication.
+    application: Add one sentence on when the advice does not hold.
+    examples: []
+    limitations: List only exceptions that affect many readers.

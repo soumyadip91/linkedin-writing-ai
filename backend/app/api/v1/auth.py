@@ -184,6 +184,7 @@ async def me(db: SystemDb, user: CurrentUser = Depends(current_user)) -> MeRespo
         email=record.email,
         email_verified=record.email_verified_at is not None,
         roles=sorted(r.name for r in record.roles),
+        permissions=sorted({perm.code for r in record.roles for perm in r.permissions}),
         created_at=record.created_at,
         profile=ProfileOut(
             display_name=p.display_name,

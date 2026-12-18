@@ -134,6 +134,14 @@ class Settings(BaseSettings):
     dna_analysis_concurrency: int = 4
     workspace_max_writing_samples: int = 500
 
+    # --- professional writing mastery (docs/INTELLIGENCE.md §6) ---
+    # Publishing is blocked when golden-set mean recall falls below the floor or drops by more than the tolerance
+    # compared with the active publication on the same queries.
+    mastery_min_recall: float = 0.6
+    mastery_regression_tolerance: float = 0.05
+    # Items always included per required skill when a writing mode is given.
+    mastery_structured_per_skill: int = 2
+
     # --- fetcher (URL imports) ---
     fetch_user_agent: str = "WritingIntelligenceBot/0.1 (+https://example.invalid/bot)"
     fetch_connect_timeout_seconds: float = 5.0

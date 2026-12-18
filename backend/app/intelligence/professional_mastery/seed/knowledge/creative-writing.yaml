@@ -1,0 +1,65 @@
+domain: creative-writing
+items:
+  - slug: creative-writing.concrete-image
+    skill: imagery
+    kind: principle
+    priority: 4
+    title: Use concrete, sensory images
+    principle: Ground creative writing in specific things the reader can see, hear or touch.
+    explanation: Abstractions such as success, change and pressure slide past the reader. A concrete image carries the abstraction and makes it memorable.
+    application: Replace each abstract noun with an object or action that embodies it.
+    examples:
+      - "\"Pressure\" becomes \"the third coffee going cold beside an unopened report\"."
+    limitations: Too many images in a short piece compete; choose one strong one.
+  - slug: creative-writing.subvert-expectation
+    skill: voice-and-surprise
+    kind: principle
+    priority: 4
+    title: Break one expectation deliberately
+    principle: Surprise comes from setting up an expectation and breaking it in a meaningful way.
+    explanation: Readers predict where a sentence or piece is going. A well-placed break, in word choice, form or turn of thought, creates delight and attention.
+    application: Find the most predictable line in the draft and replace it with a choice that is unexpected yet still true to the idea.
+    examples: []
+    limitations: Surprise without meaning reads as gimmick.
+  - slug: creative-writing.avoid-forced-quirk
+    skill: voice-and-surprise
+    kind: anti_pattern
+    priority: 3
+    title: Forced quirkiness
+    principle: Avoid random jokes, emoji or wordplay that do not serve the idea.
+    explanation: Quirk applied as decoration feels inauthentic and distracts from the content.
+    application: For each playful element ask what it contributes to the meaning; remove those that only add noise.
+    examples: []
+    limitations: Genuine humour in the writer's voice is an asset.
+  - slug: creative-writing.constraint-engine
+    skill: constraint-play
+    kind: framework
+    priority: 3
+    title: Use a constraint to generate ideas
+    principle: A formal limit, such as a fixed word count, one long sentence, a list or a letter form, can produce fresher writing than total freedom.
+    explanation: Constraints force unusual choices and give a piece a recognisable shape.
+    application: Pick one constraint that fits the idea (for example "a job description for the role of failure") and write strictly within it.
+    examples:
+      - "A post written as six-word lines, each a lesson from a product launch."
+    limitations: The constraint should serve the idea; drop it if it obscures meaning.
+  - slug: creative-writing.vary-rhythm
+    skill: rhythm-and-sound
+    kind: principle
+    priority: 4
+    title: Vary sentence length for rhythm
+    principle: Alternate long and short sentences to create movement and emphasis.
+    explanation: Uniform sentence length becomes monotonous. A short sentence after a long one lands with force.
+    application: Read the draft aloud. Where it drones, split a long sentence or merge short ones.
+    examples:
+      - "\"We planned for every risk on the list, rehearsed the rollback twice and staffed the night shift. The list was wrong.\""
+    limitations: Rhythm should follow meaning, not a formula.
+  - slug: creative-writing.subtext-trust
+    skill: subtext
+    kind: principle
+    priority: 3
+    title: Trust the reader with what is unsaid
+    principle: Let some meaning sit beneath the surface instead of explaining it.
+    explanation: Readers enjoy inferring. Explaining every implication flattens creative writing.
+    application: Cut the sentence that explains the image or the ending, and check whether the meaning still comes through.
+    examples: []
+    limitations: In professional contexts make sure the core message is still clear.

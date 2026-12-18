@@ -71,6 +71,7 @@ class MeResponse(BaseModel):
     email: str
     email_verified: bool
     roles: list[str]
+    permissions: list[str]
     created_at: datetime
     profile: ProfileOut
     workspace: WorkspaceOut

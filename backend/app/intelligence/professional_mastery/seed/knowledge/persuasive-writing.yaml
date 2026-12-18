@@ -1,0 +1,97 @@
+domain: persuasive-writing
+items:
+  - slug: persuasive-writing.claim-support-pairing
+    skill: claim-and-support
+    kind: principle
+    priority: 5
+    title: Pair every claim with support
+    principle: Each claim that matters to the argument needs a reason, example or source directly beside it.
+    explanation: Readers judge a case by its weakest unsupported claim. Support placed far from the claim, or promised later, is often missed.
+    application: Highlight every claim in the draft. Make sure the following sentence supports it; if not, add support or soften the claim.
+    examples:
+      - "\"Short meetings work better for us: since we capped them at 25 minutes, we've cancelled fewer follow-ups.\""
+    limitations: Obvious, widely accepted claims do not need support; spend it where readers might doubt.
+  - slug: persuasive-writing.proportion-claims
+    skill: claim-and-support
+    kind: editorial_rule
+    priority: 4
+    title: Claims must be proportionate to evidence
+    principle: The strength of the language should match the strength of the evidence.
+    explanation: Absolute words ("always", "never", "everyone", "proven") invite counterexamples. Calibrated language ("often", "in our experience", "most teams I have worked with") is more credible.
+    application: Search for absolutes. Keep them only where literally true.
+    examples: []
+    limitations: Over-hedging makes writing weak; calibrate rather than hedge everything.
+  - slug: persuasive-writing.credibility-show-work
+    skill: credibility-building
+    kind: principle
+    priority: 5
+    title: Earn credibility by showing the work
+    principle: Credibility comes from demonstrated experience and honest specifics, not from stating credentials.
+    explanation: '"As a 20-year veteran..." asks for trust; describing a specific problem you solved and how earns it. Admitting limits and mistakes increases rather than decreases credibility with professional readers.'
+    application: Replace credential statements with one concrete example of the relevant work.
+    examples: []
+    limitations: Credentials are appropriate when the audience needs them to decide, for example in a bio.
+  - slug: persuasive-writing.admit-limits
+    skill: credibility-building
+    kind: principle
+    priority: 3
+    title: Admitting limits builds trust
+    principle: Stating where an idea does not apply makes the rest of the argument more believable.
+    explanation: Readers distrust writers who present an approach as universally right. A clear boundary shows judgement.
+    application: Add one sentence on when your advice does not apply or what it costs.
+    examples:
+      - "\"This works for teams under about 30; beyond that you need a dedicated owner.\""
+    limitations: Too many caveats bury the message; one or two are enough.
+  - slug: persuasive-writing.frame-choice
+    skill: framing
+    kind: principle
+    priority: 4
+    title: Choose the frame deliberately
+    principle: The same facts persuade differently depending on the frame, such as cost versus investment, risk versus opportunity, or loss versus gain.
+    explanation: Framing shapes which considerations feel relevant. Choosing a frame that matches the reader's priorities makes the argument land, as long as it is honest.
+    application: Identify the reader's main concern and present the facts in the frame that addresses it.
+    examples:
+      - "For a finance audience: \"This saves two hires' worth of time.\" For an engineering audience: \"This removes the slowest step in the release.\""
+    limitations: Frames that mislead about the underlying facts are manipulation.
+  - slug: persuasive-writing.logical-sequence
+    skill: logical-appeal
+    kind: principle
+    priority: 4
+    title: Make the logic easy to follow
+    principle: Persuasive reasoning should move in small, visible steps with explicit connectors.
+    explanation: Readers resist conclusions they cannot trace. Connectors such as "because", "so", "which means" and "but" make the reasoning inspectable.
+    application: Read only the first sentence of each paragraph. They should form a coherent argument on their own.
+    examples: []
+    limitations: Overusing connectors makes prose mechanical; use them where the logic turns.
+  - slug: persuasive-writing.emotion-proportionate
+    skill: emotional-appeal
+    kind: principle
+    priority: 3
+    title: Emotion must match the stakes
+    principle: Engage the reader's feelings honestly and in proportion to the real stakes.
+    explanation: Professional audiences respond to genuine concern, pride or frustration, and reject melodrama. Disproportionate emotion reads as manipulation.
+    application: Use a specific human consequence rather than intensifiers to carry emotion.
+    examples:
+      - "\"Three people on the team worked the weekend to fix it\" is more affecting than \"it was an absolute nightmare\"."
+    limitations: Some topics such as layoffs or health need extra care and restraint.
+  - slug: persuasive-writing.no-manipulation
+    skill: ethical-persuasion
+    kind: editorial_rule
+    priority: 5
+    title: Never use deceptive persuasion
+    principle: Do not use false urgency, fake scarcity, invented social proof or misleading comparisons.
+    explanation: These tactics may raise short-term response but damage trust, may breach consumer-protection rules and conflict with this product's standards.
+    application: Check every deadline, limit, testimonial and number in persuasive copy is true and verifiable by the writer.
+    examples:
+      - "Not allowed: \"Only 3 spots left!\" when there is no limit."
+    limitations: Real deadlines and limits may be stated plainly.
+  - slug: persuasive-writing.respect-reader-choice
+    skill: ethical-persuasion
+    kind: principle
+    priority: 3
+    title: Respect the reader's right to say no
+    principle: Ethical persuasion gives the reader the information to decide, including reasons the offer may not suit them.
+    explanation: Telling readers who should not buy or act increases trust among those who should, and reduces regret.
+    application: Add one line describing who the offer or idea is not for.
+    examples: []
+    limitations: Keep it brief so it informs rather than discourages.

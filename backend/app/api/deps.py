@@ -15,6 +15,7 @@ from app.core.rate_limit import GENERAL_PER_USER, client_ip, hit
 from app.domain.accounts.service import AccountService, CurrentUser
 from app.domain.audit.service import ClientInfo
 from app.domain.email.sender import get_email_sender
+from app.intelligence.professional_mastery.service import has_permission
 
 
 def client_info(request: Request) -> ClientInfo:
@@ -84,3 +85,16 @@ async def require_verified_email(user: CurrentUser = Depends(current_user)) -> C
     if not user.email_verified:
         raise Forbidden("Confirm your email address to use this feature.", code="email_not_verified")
     return user
+
+
+def require_permission(code: str) -> Callable[..., Awaitable[CurrentUser]]:
+    """Check the permission against the database, not the token, so a revoked role takes effect at once."""
+
+    async def dependency(user: CurrentUser = Depends(require_verified_email)) -> CurrentUser:
+        async with system_session() as db:
+            allowed = await has_permission(db, user.user_id, code)
+        if not allowed:
+            raise Forbidden("You do not have permission to perform this action.", code="permission_denied")
+        return user
+
+    return dependency
