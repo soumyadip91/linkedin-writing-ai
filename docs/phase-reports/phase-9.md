@@ -42,7 +42,7 @@ by step in the [deploy runbook](../runbooks/deploy.md) and tracked in the [launc
 
 **Not run here** (the sandbox's network blocks container registries and Debian mirrors): the image builds, trivy
 and the image-based backup round trip. They run in the new CI `operations` job; the ZAP baseline runs in the
-`e2e` job. Their results are on the pull request's checks.
+`e2e` job. Their results are on the pull request's checks. The first CI run found two problems, both fixed: the backup image reused Debian's existing `backup` user name, and ZAP raised 5 warnings (0 failures, 63 rules passed): a missing Cross-Origin-Embedder-Policy header and a redirect at `/` that streamed a 5 KB HTML body were fixed; the other three are documented in `infrastructure/security/zap-baseline.conf`.
 
 ## 3. Acceptance criteria (ROADMAP Phase 9 exit)
 

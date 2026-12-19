@@ -167,7 +167,7 @@ or test that enforces the control; anything not enforced by code is listed in §
 | `pnpm audit --prod` | No known vulnerabilities | CI `frontend` |
 | `bandit -ll` (medium and high) | 0 findings (one high, a regex with literal control characters, fixed) | CI `backend` |
 | `bandit` low severity | 54: 49 `assert` invariants (the app refuses to run with `-O`, `require_assertions`), `random` used only to shuffle a blind evaluation, `try/except/continue` | Reviewed, accepted |
-| OWASP ZAP baseline (passive) against the running app | Runs in CI after the browser tests; report uploaded as an artifact | CI `e2e` |
+| OWASP ZAP baseline (passive) against the running app | First CI run: 0 failures, 5 warnings, 63 rules passed. Fixed: missing COEP header, redirect at `/` that carried an HTML body. Ignored with reasons in `infrastructure/security/zap-baseline.conf`: non-storable content (intended), `style-src 'unsafe-inline'` (§13.3 item 5), "modern web application" (informational) | CI `e2e` |
 | `trivy` image scan, fixable high and critical | Runs in CI on the three images | CI `operations` |
 | `gitleaks` | Full history | CI `secrets` |
 | Tenant isolation, SSRF, HTTP protections, audit-log protection suites | Pass | CI `backend` (`tests/security`) |
@@ -190,7 +190,7 @@ or test that enforces the control; anything not enforced by code is listed in §
 | V11 Business logic | Met | Per-workspace monthly and concurrent limits for generation and research, per-request cost ceiling, rate limits |
 | V12 Files and resources | Met | Upload size and type checks, parser isolation, SSRF-safe fetcher (private ranges, redirects, ports, DNS rebinding), signed short-lived downloads |
 | V13 API | Met | CSRF double-submit plus `Origin` check, CORS allowlist, OpenAPI schema checked in CI |
-| V14 Configuration | Met | Start-up refuses unsafe production settings, secrets only from the platform, nonce-based CSP with `strict-dynamic`, `frame-ancestors 'none'`, COOP, no `X-Powered-By` |
+| V14 Configuration | Met | Start-up refuses unsafe production settings, secrets only from the platform, nonce-based CSP with `strict-dynamic`, `frame-ancestors 'none'`, COOP, COEP `require-corp`, CORP `same-origin`, no `X-Powered-By` |
 
 ### 13.3 Open items (accepted for MVP launch, tracked in the launch checklist)
 

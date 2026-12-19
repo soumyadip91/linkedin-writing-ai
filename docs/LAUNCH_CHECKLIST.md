@@ -22,7 +22,7 @@ the person deploying; each links to the runbook step. Launch when every row is D
 |---|---|---|
 | Dependency, static-analysis, secret and image scans in CI | Done | `.github/workflows/ci.yml` |
 | ZAP baseline scan in CI, findings triaged | Done when the Phase 9 PR's CI is green | `infrastructure/security/zap-baseline.conf` |
-| Nonce CSP, HSTS, COOP, frame protections | Done | `frontend/src/proxy.ts`, `frontend/next.config.ts` |
+| Nonce CSP, HSTS, COOP, COEP, CORP, frame protections | Done | `frontend/src/proxy.ts`, `frontend/next.config.ts` |
 | Production config refuses unsafe settings | Done | `app/core/config.py` (`_validate_production_safety`) |
 | `TRUSTED_PROXY_HOPS` measured; forged header ignored | At deploy | [deploy.md §3](runbooks/deploy.md) |
 | Secrets set only in Render; provider spend limits set | At deploy | [deploy.md §2](runbooks/deploy.md) |

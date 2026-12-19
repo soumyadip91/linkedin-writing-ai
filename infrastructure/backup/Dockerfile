@@ -5,9 +5,10 @@ FROM postgres:16-bookworm
 RUN apt-get update \
  && apt-get install -y --no-install-recommends age awscli ca-certificates curl \
  && rm -rf /var/lib/apt/lists/*
-RUN useradd --system --create-home backup
+# Debian already has a system user named "backup" (uid 34); this job gets its own.
+RUN useradd --system --create-home pgbackup
 WORKDIR /opt/backup
 COPY --chown=root:root backup.sh restore.sh restore_drill.sh verify.sql ./
-USER backup
+USER pgbackup
 ENTRYPOINT []
 CMD ["/opt/backup/backup.sh"]
