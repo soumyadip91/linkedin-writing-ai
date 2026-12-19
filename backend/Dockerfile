@@ -19,4 +19,5 @@ RUN mkdir -p /app/.data/objects && chown -R app:app /app/.data
 USER app
 EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=5s CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health/live')"
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--proxy-headers", "--forwarded-allow-ips", "127.0.0.1"]
+# Client addresses come from TRUSTED_PROXY_HOPS (app/core/rate_limit.py), not uvicorn's proxy-header handling.
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--no-proxy-headers"]

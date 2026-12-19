@@ -7,6 +7,7 @@ authentication endpoints fail closed.
 
 from __future__ import annotations
 
+import ipaddress
 import time
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
@@ -31,9 +32,25 @@ class Limit:
 
 
 def client_ip(request: Request) -> str:
-    # Behind the platform's proxy, the first X-Forwarded-For entry is the client. Only trust it when the
-    # deployment sets FORWARDED_ALLOW_IPS for uvicorn; uvicorn then rewrites request.client for us.
-    return request.client.host if request.client else "unknown"
+    """The address rate limits are keyed on.
+
+    Each trusted proxy appends the address it received the request from to X-Forwarded-For, so with N trusted
+    proxies the client is the N-th entry from the right. Entries further left were sent by the client and are
+    ignored: taking the left-most entry would let anyone choose their own rate-limit bucket.
+    """
+    peer = request.client.host if request.client else "unknown"
+    hops = get_settings().trusted_proxy_hops
+    forwarded = request.headers.get("x-forwarded-for")
+    if hops == 0 or not forwarded:
+        return peer
+    entries = [entry.strip() for entry in forwarded.split(",") if entry.strip()]
+    # A shorter chain than configured means every entry came from a trusted proxy: the left-most is the client.
+    candidate = entries[-hops] if len(entries) >= hops else entries[0]
+    try:
+        return str(ipaddress.ip_address(candidate))
+    except ValueError:
+        log.warning("forwarded_for_unparseable", hops=hops, entries=len(entries))
+        return peer
 
 
 async def hit(limit: Limit, key: str) -> None:

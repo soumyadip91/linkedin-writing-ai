@@ -1,6 +1,6 @@
 # Development Roadmap
 
-**Status:** Phase 0 approved; Phases 1 to 8 implemented (pull requests open for review)
+**Status:** Phase 0 approved; Phases 1 to 8 implemented and merged; Phase 9 implemented (pull request open for review); deployment to hosted staging and production awaits the hosting accounts ([launch checklist](LAUNCH_CHECKLIST.md))
 **Blueprint section covered:** 22 (Development roadmap with dependencies)
 
 ---

@@ -1,6 +1,6 @@
 # Security and Privacy Model
 
-**Status:** Phase 0 draft, awaiting approval
+**Status:** Approved in Phase 0; verified against ASVS Level 2 in Phase 9 (§13)
 **Blueprint section covered:** 14 (Security and privacy model)
 **Verification baseline:** OWASP ASVS 4.0 Level 2, OWASP Top 10 (2021) and OWASP Top 10 for LLM Applications (2025) as threat checklists.
 
@@ -150,6 +150,55 @@ React escapes by default; no `dangerouslySetInnerHTML` except through a single s
 
 ## 12. Secure development lifecycle
 
-- Branch protection, mandatory review (human or AI-assisted plus owner approval), CI gates: lint, type-check, tests, tenant-isolation suite, `pip-audit`, `pnpm audit`, `bandit`, `semgrep` (OWASP rules), `gitleaks`, container image scan (`trivy`).
-- Dependabot/Renovate for dependency updates with lockfiles.
+- Branch protection, mandatory review (human or AI-assisted plus owner approval), CI gates: lint, type-check, tests, tenant-isolation suite, `pip-audit`, `pnpm audit`, `bandit`, `gitleaks`, container image scan (`trivy`), OWASP ZAP baseline scan of the running app. `semgrep` is not yet in CI (§13.3).
+- Dependabot (`.github/dependabot.yml`) for Python, npm, GitHub Actions and Docker base images, with lockfiles.
 - Threat model reviewed at each phase gate; penetration test before paid launch (V1).
+
+## 13. ASVS Level 2 verification (Phase 9)
+
+Verified on 18 December 2026 against OWASP ASVS 4.0.3 Level 2, chapter by chapter. "Evidence" points at the code
+or test that enforces the control; anything not enforced by code is listed in §13.3 as open.
+
+### 13.1 Automated evidence
+
+| Check | Result (local run, 18 Dec 2026) | Gate |
+|---|---|---|
+| `pip-audit` on the locked production dependencies | No known vulnerabilities | CI `backend` |
+| `pnpm audit --prod` | No known vulnerabilities | CI `frontend` |
+| `bandit -ll` (medium and high) | 0 findings (one high, a regex with literal control characters, fixed) | CI `backend` |
+| `bandit` low severity | 54: 49 `assert` invariants (the app refuses to run with `-O`, `require_assertions`), `random` used only to shuffle a blind evaluation, `try/except/continue` | Reviewed, accepted |
+| OWASP ZAP baseline (passive) against the running app | Runs in CI after the browser tests; report uploaded as an artifact | CI `e2e` |
+| `trivy` image scan, fixable high and critical | Runs in CI on the three images | CI `operations` |
+| `gitleaks` | Full history | CI `secrets` |
+| Tenant isolation, SSRF, HTTP protections, audit-log protection suites | Pass | CI `backend` (`tests/security`) |
+| Content-Security-Policy: no violations in workflows A–H; injected inline handler blocked | Pass | CI `e2e` |
+
+### 13.2 Chapter summary
+
+| ASVS chapter | Status | Evidence |
+|---|---|---|
+| V1 Architecture, threat model | Met | This document §1–2; trust boundaries; private API service (`render.yaml`) |
+| V2 Authentication | Met, with open items | Argon2id (`app/core/security.py`), 12-character minimum and deny list, lockout after 5 failures, per-IP limits keyed on the real client (`TRUSTED_PROXY_HOPS`, measured per [deploy runbook](runbooks/deploy.md) §3), generic responses |
+| V3 Session management | Met | `__Host-` cookies, `Secure`/`HttpOnly`/`SameSite=Lax`, 10-minute access tokens, rotating refresh tokens with reuse detection, server-side revocation, session list |
+| V4 Access control | Met | Dependencies on every router, `workspace_id` predicates, FORCE row-level security (verified again after restore by `verify.sql`), 404 across workspaces |
+| V5 Validation, sanitisation, encoding | Met | Pydantic models with limits, sandboxed parsers with page/size/time limits, React output encoding, no `dangerouslySetInnerHTML` anywhere in the web app |
+| V6 Stored cryptography | Met | Hashed refresh and reset tokens, provider-managed encryption at rest, age-encrypted backups with the private key off-platform |
+| V7 Errors and logging | Met | Problem-details errors without internals, structured logs with request ids and no content, scrubbed error reports (`app/core/error_reporting.py`), append-only audit log |
+| V8 Data protection | Met | `Cache-Control: no-store` on sensitive responses and metrics, export and deletion, backup retention 35 days |
+| V9 Communications | Met at deploy | HTTPS and HSTS at the web tier (`src/proxy.ts`), TLS at the platform edge, private network inside |
+| V10 Malicious code | Met | Lockfiles, Dependabot, audits in CI, no dynamic code execution |
+| V11 Business logic | Met | Per-workspace monthly and concurrent limits for generation and research, per-request cost ceiling, rate limits |
+| V12 Files and resources | Met | Upload size and type checks, parser isolation, SSRF-safe fetcher (private ranges, redirects, ports, DNS rebinding), signed short-lived downloads |
+| V13 API | Met | CSRF double-submit plus `Origin` check, CORS allowlist, OpenAPI schema checked in CI |
+| V14 Configuration | Met | Start-up refuses unsafe production settings, secrets only from the platform, nonce-based CSP with `strict-dynamic`, `frame-ancestors 'none'`, COOP, no `X-Powered-By` |
+
+### 13.3 Open items (accepted for MVP launch, tracked in the launch checklist)
+
+1. **Multi-factor authentication** is not implemented. ASVS L2 does not require it for ordinary users; it is
+   recommended before admin accounts are used in production and before paid launch.
+2. **Breached-password check** uses a built-in deny list, not a breached-password service (k-anonymity API).
+3. **External penetration test** before paid launch (V1).
+4. **`semgrep`** (OWASP rules) is not yet a CI gate; `bandit` covers Python only.
+5. **Inline style attributes** require `style-src 'unsafe-inline'` (three progress-bar widths). Script injection
+   remains blocked; style injection risk is low but listed.
+6. **ZAP active scan** (authenticated) is not run; only the passive baseline. Run it against staging before launch.

@@ -1,0 +1,87 @@
+# Prometheus alerting rules (DEVELOPMENT.md §5.3). Metrics come from the API's /metrics endpoint
+# (backend/app/core/metrics.py). Thresholds are starting values from the NFRs; tune after launch.
+# Validate with: promtool check rules alerts.yml && promtool test rules alerts.test.yml
+groups:
+  - name: availability
+    rules:
+      - alert: ApiDown
+        expr: up{job="writing-ai-api"} == 0
+        for: 2m
+        labels: { severity: page }
+        annotations:
+          summary: "API instance {{ $labels.instance }} is not answering /metrics"
+          runbook: docs/runbooks/incident.md#api-down
+      - alert: ApiHighErrorRate
+        # NFR-6; DEVELOPMENT.md §5.3: API 5xx > 2% for 5 minutes.
+        expr: |
+          sum(rate(wi_http_requests_total{status="5xx"}[5m]))
+            / clamp_min(sum(rate(wi_http_requests_total[5m])), 0.001) > 0.02
+        for: 5m
+        labels: { severity: page }
+        annotations:
+          summary: "More than 2% of API requests are failing with 5xx"
+          runbook: docs/runbooks/incident.md#high-error-rate
+      - alert: ApiSlow
+        # NFR-1: CRUD p95 < 300 ms. Long-running endpoints (streams, uploads) are excluded.
+        expr: |
+          histogram_quantile(0.95, sum by (le) (rate(wi_http_request_duration_seconds_bucket{route!~".*/(stream|events|upload|download).*"}[10m]))) > 0.3
+        for: 15m
+        labels: { severity: ticket }
+        annotations:
+          summary: "API p95 latency is above 300 ms"
+          runbook: docs/runbooks/incident.md#slow-api
+      - alert: DatabaseUnreadableFromApi
+        expr: wi_metrics_database_scrape_ok == 0
+        for: 3m
+        labels: { severity: page }
+        annotations:
+          summary: "The API cannot read the database"
+          runbook: docs/runbooks/incident.md#database
+  - name: jobs
+    rules:
+      - alert: JobsWaitingTooLong
+        # DEVELOPMENT.md §5.2: ai queue wait p95 > 30 s means add a worker. The oldest waiting job is a stricter proxy.
+        expr: max by (queue) (wi_job_oldest_wait_seconds) > 120
+        for: 5m
+        labels: { severity: page }
+        annotations:
+          summary: "Jobs on queue {{ $labels.queue }} have waited more than 2 minutes to start"
+          runbook: docs/runbooks/incident.md#jobs-stuck
+      - alert: DeadLetterSpike
+        expr: sum(max without (instance) (wi_jobs_dead_lettered_last_hour)) >= 5
+        for: 5m
+        labels: { severity: page }
+        annotations:
+          summary: "5 or more jobs were dead-lettered in the last hour"
+          runbook: docs/runbooks/incident.md#dead-letters
+      - alert: JobFailureRate
+        expr: |
+          sum(max without (instance) (wi_jobs_failed_last_hour))
+            / clamp_min(sum(max without (instance) (wi_jobs_finished_last_hour)), 1) > 0.1
+          and sum(max without (instance) (wi_jobs_finished_last_hour)) >= 20
+        for: 10m
+        labels: { severity: ticket }
+        annotations:
+          summary: "More than 10% of jobs failed in the last hour"
+          runbook: docs/runbooks/incident.md#dead-letters
+  - name: ai
+    rules:
+      - alert: AiCostPerHourHigh
+        # Per-hour spend ceiling; set to roughly 3x normal peak once real usage is known.
+        expr: sum(max without (instance) (wi_ai_cost_usd_last_hour)) > 25
+        for: 5m
+        labels: { severity: page }
+        annotations:
+          summary: "AI and search spend in the last hour is above $25"
+          runbook: docs/runbooks/incident.md#cost-spike
+      - alert: AiProviderErrors
+        # RISKS.md R-09: provider error rate > 2%.
+        expr: |
+          sum by (provider) (max without (instance) (wi_ai_calls_last_hour{outcome="error"}))
+            / clamp_min(sum by (provider) (max without (instance) (wi_ai_calls_last_hour)), 1) > 0.02
+          and sum by (provider) (max without (instance) (wi_ai_calls_last_hour)) >= 50
+        for: 10m
+        labels: { severity: ticket }
+        annotations:
+          summary: "More than 2% of calls to {{ $labels.provider }} failed in the last hour"
+          runbook: docs/runbooks/incident.md#provider-outage

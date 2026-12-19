@@ -164,6 +164,8 @@ Domains: `app.<domain>` (frontend) and `api.<domain>` (API) under one registrabl
 | Targets | RPO ≤ 15 min, RTO ≤ 4 h |
 | Drills | Quarterly restore of latest dump to an isolated database, verification queries, timing recorded in `docs/runbooks/restore.md` |
 
+Implementation (Phase 9): `infrastructure/backup/` (`backup.sh`, `restore.sh`, `restore_drill.sh`, `verify.sql`, job image), scheduled by `render.yaml`; procedures in [runbooks/restore.md](runbooks/restore.md). Deployment and release steps: [runbooks/deploy.md](runbooks/deploy.md). Load tests: [PERFORMANCE.md](PERFORMANCE.md).
+
 ## 5. Infrastructure requirements (Blueprint §18)
 
 ### 5.1 Sizing for MVP (up to ~500 registered, ~150 monthly active users)

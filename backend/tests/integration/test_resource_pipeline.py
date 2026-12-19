@@ -158,6 +158,29 @@ async def test_hybrid_search_fuses_keyword_and_semantic(make_account, embeddings
     assert any(h["keyword_rank"] and h["semantic_rank"] for h in hybrid)
 
 
+async def test_any_term_fallback_only_when_semantic_recall_is_missing(make_account, embeddings: FakeEmbeddings) -> None:  # type: ignore[no-untyped-def]
+    """Keyword mode fills with any-term matches; hybrid leaves recall to semantic search (docs/PERFORMANCE.md)."""
+    alice = await make_account("alice-anyterm@example.com")
+    await note(alice, "Gardening", "Tomatoes need full sun, regular watering and well-drained soil to thrive.")
+    await run_jobs()
+    query = "tomatoes and spaceships"  # no passage has both terms
+
+    async def hits(mode: str) -> list[dict]:
+        r = await alice.client.post(
+            "/api/v1/resources/search", json={"query": query, "mode": mode}, headers=alice.headers
+        )
+        assert r.status_code == 200, r.text
+        return list(r.json()["hits"])
+
+    assert [h["resource_title"] for h in await hits("keyword")] == ["Gardening"]  # any-term pass
+    hybrid = await hits("hybrid")
+    assert hybrid and all(h["keyword_rank"] is None for h in hybrid)  # all-terms pass only; semantic supplied recall
+    assert any(h["semantic_rank"] for h in hybrid)
+
+    registry.register_embedding_provider(None)  # without semantic search, hybrid falls back to any-term matches
+    assert [h["resource_title"] for h in await hits("hybrid")] == ["Gardening"]
+
+
 def test_rrf_rewards_agreement() -> None:
     from app.domain.resources.search import Hit
 

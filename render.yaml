@@ -1,0 +1,234 @@
+# Render Blueprint: the reference deployment from docs/DEVELOPMENT.md §4.3 (decision D-08).
+# Deploy steps, secrets and the first-run checks are in docs/runbooks/deploy.md. Values marked `sync: false`
+# are secrets entered in the Render dashboard on first apply; none are stored in this repository.
+#
+# Shape: the browser talks only to `web` (Next.js). `web` proxies /api/* to `api`, a private service with no
+# public URL, so cookies stay first-party and the API is reachable only through the web app's proxy (which is
+# what makes TRUSTED_PROXY_HOPS safe). Workers, the scheduler and the nightly backup share the backend image.
+#
+# This file is a starting point for staging. For production, create a second Blueprint (or Render project
+# environment) from it with production names, a larger database plan and high availability if required.
+
+envVarGroups:
+  - name: writing-ai-backend
+    envVars:
+      - key: APP_ENV
+        value: staging            # production in the production environment
+      - key: LOG_JSON
+        value: "true"
+      - key: LOG_LEVEL
+        value: INFO
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: FRONTEND_URL
+        sync: false               # https://app.<domain>
+      - key: CORS_ORIGINS
+        sync: false               # https://app.<domain>
+      - key: JWT_SECRET
+        generateValue: true
+      - key: METRICS_TOKEN
+        generateValue: true
+      - key: EMAIL_BACKEND
+        value: smtp
+      - key: EMAIL_FROM
+        sync: false
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        value: "587"
+      - key: SMTP_USERNAME
+        sync: false
+      - key: SMTP_PASSWORD
+        sync: false
+      - key: STORAGE_BACKEND
+        value: s3
+      - key: S3_BUCKET
+        sync: false
+      - key: S3_REGION
+        sync: false
+      - key: S3_ENDPOINT_URL
+        sync: false               # empty for AWS S3; https://<account>.r2.cloudflarestorage.com for R2
+      - key: S3_ACCESS_KEY_ID
+        sync: false
+      - key: S3_SECRET_ACCESS_KEY
+        sync: false
+      - key: ANTHROPIC_API_KEY
+        sync: false               # AI features report themselves unavailable until set
+      - key: VOYAGE_API_KEY
+        sync: false               # semantic search and indexing
+      - key: TAVILY_API_KEY
+        sync: false               # research
+      - key: SENTRY_DSN
+        sync: false               # optional; scrubbed of user content (app/core/error_reporting.py)
+
+services:
+  - type: web
+    name: writing-ai-web
+    runtime: docker
+    region: virginia
+    plan: 1c-2g
+    dockerContext: ./frontend
+    dockerfilePath: ./frontend/Dockerfile
+    healthCheckPath: /login
+    autoDeployTrigger: checksPass
+    buildFilter:
+      paths: ["frontend/**"]
+    envVars:
+      # Read at build time for the /api rewrite: Render passes service env vars to `docker build` as build args.
+      - key: API_ORIGIN
+        fromService:
+          name: writing-ai-api
+          type: pserv
+          property: hostport
+
+  - type: pserv
+    name: writing-ai-api
+    runtime: docker
+    region: virginia
+    plan: 1c-2g
+    numInstances: 2
+    dockerContext: ./backend
+    dockerfilePath: ./backend/Dockerfile
+    # Expand-only migrations run once per deploy, before new instances start (docs/runbooks/deploy.md).
+    preDeployCommand: alembic upgrade head
+    autoDeployTrigger: checksPass
+    buildFilter:
+      paths: ["backend/**"]
+    envVars:
+      - fromGroup: writing-ai-backend
+      - key: DATABASE_URL
+        fromDatabase:
+          name: writing-ai-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          name: writing-ai-redis
+          type: keyvalue
+          property: connectionString
+      # Proxies that append to X-Forwarded-For before the API. Measure on staging with
+      # GET /api/v1/ops/forwarded-for before launch (docs/runbooks/deploy.md); do not guess.
+      - key: TRUSTED_PROXY_HOPS
+        sync: false
+
+  - type: worker
+    name: writing-ai-worker-ai
+    runtime: docker
+    region: virginia
+    plan: 1c-2g
+    dockerContext: ./backend
+    dockerfilePath: ./backend/Dockerfile
+    dockerCommand: celery -A app.workers.tasks worker -Q ai,research,fetch --concurrency 4 --loglevel INFO
+    autoDeployTrigger: checksPass
+    buildFilter:
+      paths: ["backend/**"]
+    envVars:
+      - fromGroup: writing-ai-backend
+      - key: DATABASE_URL
+        fromDatabase:
+          name: writing-ai-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          name: writing-ai-redis
+          type: keyvalue
+          property: connectionString
+
+  - type: worker
+    name: writing-ai-worker-ingest
+    runtime: docker
+    region: virginia
+    plan: 2c-4g                   # PDF parsing is CPU and memory heavy
+    dockerContext: ./backend
+    dockerfilePath: ./backend/Dockerfile
+    dockerCommand: celery -A app.workers.tasks worker -Q ingest,maintenance --concurrency 2 --loglevel INFO
+    autoDeployTrigger: checksPass
+    buildFilter:
+      paths: ["backend/**"]
+    envVars:
+      - fromGroup: writing-ai-backend
+      - key: DATABASE_URL
+        fromDatabase:
+          name: writing-ai-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          name: writing-ai-redis
+          type: keyvalue
+          property: connectionString
+
+  # Exactly one scheduler: two would enqueue every periodic job twice.
+  - type: worker
+    name: writing-ai-scheduler
+    runtime: docker
+    region: virginia
+    plan: 0.5c-512mb
+    numInstances: 1
+    dockerContext: ./backend
+    dockerfilePath: ./backend/Dockerfile
+    dockerCommand: celery -A app.workers.tasks beat --loglevel INFO --schedule /tmp/celerybeat-schedule
+    autoDeployTrigger: checksPass
+    buildFilter:
+      paths: ["backend/**"]
+    envVars:
+      - fromGroup: writing-ai-backend
+      - key: DATABASE_URL
+        fromDatabase:
+          name: writing-ai-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          name: writing-ai-redis
+          type: keyvalue
+          property: connectionString
+
+  # Nightly encrypted logical backup (infrastructure/backup/backup.sh), in addition to the provider's PITR.
+  - type: cron
+    name: writing-ai-backup-nightly
+    runtime: docker
+    region: virginia
+    plan: 0.5c-512mb
+    schedule: "15 3 * * *"        # 03:15 UTC
+    dockerContext: ./infrastructure/backup
+    dockerfilePath: ./infrastructure/backup/Dockerfile
+    buildFilter:
+      paths: ["infrastructure/backup/**"]
+    envVars:
+      - key: PGHOST
+        fromDatabase: { name: writing-ai-db, property: host }
+      - key: PGPORT
+        fromDatabase: { name: writing-ai-db, property: port }
+      - key: PGUSER
+        fromDatabase: { name: writing-ai-db, property: user }
+      - key: PGPASSWORD
+        fromDatabase: { name: writing-ai-db, property: password }
+      - key: PGDATABASE
+        fromDatabase: { name: writing-ai-db, property: database }
+      - key: BACKUP_AGE_RECIPIENT
+        sync: false               # age public key; the private key never goes to Render
+      - key: BACKUP_DEST
+        sync: false               # s3://<backup-bucket>/postgres (separate account, object lock, 35-day retention)
+      - key: BACKUP_S3_ENDPOINT_URL
+        sync: false
+      - key: AWS_ACCESS_KEY_ID
+        sync: false               # write-only credentials for the backup prefix
+      - key: AWS_SECRET_ACCESS_KEY
+        sync: false
+      - key: AWS_DEFAULT_REGION
+        sync: false
+      - key: BACKUP_HEARTBEAT_URL
+        sync: false               # dead man's switch; alerts when a night is missed
+
+  - type: keyvalue
+    name: writing-ai-redis
+    region: virginia
+    plan: 256mb
+    ipAllowList: []               # private network only
+    maxmemoryPolicy: noeviction   # it is the Celery broker: evicting keys would lose queued jobs
+
+databases:
+  - name: writing-ai-db
+    region: virginia
+    plan: 2c-4g                   # PITR is included on paid plans; confirm the retention window in the dashboard
+    postgresMajorVersion: "16"    # pg_dump in the backup image is 16; upgrade both together
+    databaseName: writing_ai
+    ipAllowList: []               # private network only
