@@ -4,7 +4,8 @@
 FROM postgres:16-bookworm
 RUN apt-get update && apt-get upgrade -y --no-install-recommends \
  && apt-get install -y --no-install-recommends age awscli ca-certificates curl \
- && rm -rf /var/lib/apt/lists/*
+ && rm -rf /var/lib/apt/lists/* \
+ && rm -f /usr/local/bin/gosu  # the server entrypoint's privilege helper; this job never starts a server
 # Debian already has a system user named "backup" (uid 34); this job gets its own.
 RUN useradd --system --create-home pgbackup
 WORKDIR /opt/backup
