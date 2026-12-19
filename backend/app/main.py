@@ -12,8 +12,10 @@ from app.api.v1 import account, auth, content, dna, health, jobs, learning, mast
 from app.core.config import get_settings
 from app.core.csrf import CsrfMiddleware
 from app.core.db import get_engine
+from app.core.error_reporting import init_error_reporting
 from app.core.errors import register_error_handlers
 from app.core.logging import configure_logging
+from app.core.metrics import forwarded_for_endpoint, metrics_endpoint, register_route_templates
 from app.core.request_context import RequestContextMiddleware
 
 
@@ -26,6 +28,7 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
 def create_app() -> FastAPI:
     settings = get_settings()
     configure_logging(settings.log_level, settings.log_json)
+    init_error_reporting("api", settings)
     app = FastAPI(
         title=f"{settings.app_name} API",
         version="0.1.0",
@@ -54,6 +57,11 @@ def create_app() -> FastAPI:
     for module in (auth, account, jobs, resources, dna, mastery, research, content, learning, overview, health):
         v1.include_router(module.router)
     app.include_router(v1)
+    # Outside /api, so the web app's proxy never forwards it; protected by METRICS_TOKEN (app/core/metrics.py).
+    app.add_route("/metrics", metrics_endpoint, methods=["GET"], include_in_schema=False)
+    # Under /api on purpose: it must arrive through the same proxies as user traffic to measure them.
+    app.add_route("/api/v1/ops/forwarded-for", forwarded_for_endpoint, methods=["GET"], include_in_schema=False)
+    register_route_templates(app)
     return app
 
 

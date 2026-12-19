@@ -19,7 +19,8 @@ from collections.abc import Sequence
 from dataclasses import dataclass, field
 from typing import Any, Literal
 
-from sqlalchemy import Text, and_, false, func, literal_column, not_, or_, select, text
+from sqlalchemy import Text, and_, any_, bindparam, false, func, literal_column, not_, or_, select, text
+from sqlalchemy.dialects.postgresql import ARRAY, UUID
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.ai.metering import CallScope, embed_metered
@@ -128,29 +129,73 @@ def _hit(row: Sequence[object], score: float) -> Hit:
     )
 
 
+def _ids_param(name: str, ids: Sequence[uuid.UUID]) -> Any:
+    # One array parameter, however many resources a workspace has.
+    return bindparam(name, list(ids), type_=ARRAY(UUID(as_uuid=True)))
+
+
+async def allowed_resource_ids(session: AsyncSession, preds: list[Any]) -> list[uuid.UUID]:
+    """Resolve the resource filters (permissions, deletion, collection...) to ids, once per search.
+
+    The passage queries then filter only columns of their own table. Two PostgreSQL behaviours make that matter at
+    scale (measured at 100k segments, docs/PERFORMANCE.md):
+    - With a join between the HNSW index and LIMIT, PostgreSQL ranks every vector in the workspace (780 ms vs 6 ms).
+    - Under row-level security only leakproof operators can become index conditions, and the full-text `@@`
+      operator is not leakproof, so the GIN index is never used. Joined with `resources` (whose RLS clause makes the
+      planner expect one row), the keyword query became a nested loop over every segment (257 ms); filtered by an
+      id array it is a parallel scan (about 125 ms).
+    The access rules are the same predicates as before.
+    """
+    return list((await session.scalars(select(Resource.id).where(*preds))).all())
+
+
 async def keyword_search(
-    session: AsyncSession, workspace_id: uuid.UUID, query: str, preds: list[Any], limit: int = CANDIDATES
+    session: AsyncSession,
+    workspace_id: uuid.UUID,
+    query: str,
+    allowed: Sequence[uuid.UUID],
+    limit: int = CANDIDATES,
+    *,
+    any_terms_fallback: bool = True,
 ) -> list[Hit]:
-    """All-terms matches first (precision), then any-term matches to fill the list (recall).
+    """All-terms matches first (precision), then, if allowed, any-term matches to fill the list (recall).
 
     `websearch_to_tsquery` ANDs the terms, so a paraphrased question often matches nothing; the any-term
-    pass turns the same parsed query into an OR query (`&` -> `|`) and ranks it with `ts_rank_cd`.
+    pass turns the same parsed query into an OR query (`&` -> `|`) and ranks it with `ts_rank_cd`. That pass
+    matches most of a large library and ranks all of it, so hybrid search skips it when semantic search has
+    already supplied the recall.
     """
+    if not allowed:
+        return []
+    # Plan with the actual ids and query. After five runs of a prepared statement PostgreSQL may switch to a
+    # generic plan, which cannot see how few resources the array holds and walks the whole workspace index
+    # instead (measured: 538 ms vs 123 ms at 100k segments). Planning costs about a millisecond.
+    await session.execute(text("SET LOCAL plan_cache_mode = force_custom_plan"))
     english: Any = literal_column("'english'::regconfig")
     all_terms = func.websearch_to_tsquery(english, query)
     any_terms = func.to_tsquery(english, func.replace(func.cast(all_terms, Text), " & ", " | "))
     rows: list[Any] = []
     seen: set[uuid.UUID] = set()
-    for tsq in (all_terms, any_terms):
+    for tsq in (all_terms, any_terms) if any_terms_fallback else (all_terms,):
         if len(rows) >= limit:
             break
         rank = func.ts_rank_cd(ResourceSegment.tsv, tsq, 32)
-        stmt = (
-            _segment_columns()
-            .add_columns(rank.label("rank"))
-            .where(ResourceSegment.workspace_id == workspace_id, ResourceSegment.tsv.op("@@")(tsq), *preds)
+        candidates = (
+            select(ResourceSegment.id.label("segment_id"), rank.label("rank"))
+            .where(
+                ResourceSegment.workspace_id == workspace_id,
+                ResourceSegment.resource_id == any_(_ids_param("allowed", allowed)),
+                ResourceSegment.tsv.op("@@")(tsq),
+            )
             .order_by(rank.desc(), ResourceSegment.id)
             .limit(limit)
+            .subquery()
+        )
+        stmt = (
+            _segment_columns()
+            .add_columns(candidates.c.rank)
+            .join(candidates, candidates.c.segment_id == ResourceSegment.id)
+            .order_by(candidates.c.rank.desc(), ResourceSegment.id)
         )
         for row in (await session.execute(stmt)).all():
             if row[0] not in seen and len(rows) < limit:
@@ -169,17 +214,22 @@ async def semantic_search(
     workspace_id: uuid.UUID,
     vector: list[float],
     model: str,
-    preds: list[Any],
+    allowed: Sequence[uuid.UUID],
     limit: int = CANDIDATES,
 ) -> list[Hit]:
+    if not allowed:
+        return []
     # pgvector >= 0.8: keep scanning the HNSW graph until enough rows pass the filters.
     await session.execute(text("SET LOCAL hnsw.iterative_scan = relaxed_order"))
     await session.execute(text("SET LOCAL hnsw.ef_search = 100"))
     distance = ResourceEmbedding.embedding.cosine_distance(vector)
     candidates = (
         select(ResourceEmbedding.segment_id, distance.label("distance"))
-        .join(Resource, Resource.id == ResourceEmbedding.resource_id)
-        .where(ResourceEmbedding.workspace_id == workspace_id, ResourceEmbedding.embedding_model == model, *preds)
+        .where(
+            ResourceEmbedding.workspace_id == workspace_id,
+            ResourceEmbedding.embedding_model == model,
+            ResourceEmbedding.resource_id == any_(_ids_param("allowed", allowed)),
+        )
         .order_by(distance)
         .limit(limit)
         .subquery()
@@ -248,21 +298,29 @@ async def search(
     if not query:
         return result
 
+    allowed = await allowed_resource_ids(session, preds)
     keyword_hits: list[Hit] = []
     semantic_hits: list[Hit] = []
-    if mode in ("hybrid", "keyword") or not semantic_available:
-        keyword_hits = await keyword_search(session, scope.workspace_id, query, preds)
+    semantic_failed = False
     if mode in ("hybrid", "semantic") and semantic_available:
         try:
             [vector] = await embed_metered(session, scope, [query], "query", task="embed_query")
             semantic_hits = await semantic_search(
-                session, scope.workspace_id, vector, embedding_provider().model_id, preds
+                session, scope.workspace_id, vector, embedding_provider().model_id, allowed
             )
         except AIError:
+            semantic_failed = True
             result.semantic_available = False
             result.notice = "Semantic search is temporarily unavailable; showing keyword matches."
-            if not keyword_hits:
-                keyword_hits = await keyword_search(session, scope.workspace_id, query, preds)
+    if mode in ("hybrid", "keyword") or not result.semantic_available:
+        # In hybrid mode the semantic list already supplies recall; the any-term pass is only needed without it.
+        keyword_hits = await keyword_search(
+            session,
+            scope.workspace_id,
+            query,
+            allowed,
+            any_terms_fallback=mode == "keyword" or semantic_failed or not semantic_hits,
+        )
 
     if not result.semantic_available:
         result.mode_used = "keyword"

@@ -47,14 +47,20 @@ jobs:
         run: uv run ruff check . && uv run ruff format --check .
       - name: Type check
         run: uv run mypy app
+      - name: Static analysis (bandit, medium and high)
+        run: uvx bandit -q -r app -ll
+      - name: Dependency vulnerabilities (pip-audit)
+        run: |
+          uv export --frozen --no-dev --format requirements-txt > "$RUNNER_TEMP/requirements.txt"
+          uvx pip-audit --disable-pip -r "$RUNNER_TEMP/requirements.txt"
       - name: Migrations round-trip and drift check
         run: |
           uv run alembic upgrade head
           uv run alembic downgrade base
           uv run alembic upgrade head
           uv run alembic check
-      - name: Tests
-        run: uv run pytest -q
+      - name: Tests (coverage must stay at or above 80%, NFR-14)
+        run: uv run pytest -q --cov=app --cov-report=term:skip-covered --cov-fail-under=80
       - name: OpenAPI schema is up to date
         run: |
           uv run python -m app.scripts.export_openapi ../frontend/openapi.json
@@ -76,6 +82,8 @@ jobs:
           cache: pnpm
           cache-dependency-path: frontend/pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile
+      - name: Dependency vulnerabilities (production, high and critical)
+        run: pnpm audit --prod --audit-level high
       - name: Generated API types match the schema
         run: |
           pnpm api:types
@@ -133,6 +141,31 @@ jobs:
         working-directory: frontend
         env:
           CI: "1"
+      - name: Start the app for the ZAP scan
+        run: |
+          (cd backend && uv run python -m tests.e2e.server > /tmp/api.log 2>&1 &)
+          (cd frontend && API_ORIGIN=http://127.0.0.1:8100 pnpm exec next start -p 3100 > /tmp/web.log 2>&1 &)
+          for i in $(seq 60); do curl -fs http://localhost:3100/login >/dev/null && curl -fs http://127.0.0.1:8100/api/v1/health/live >/dev/null && exit 0; sleep 2; done
+          cat /tmp/api.log /tmp/web.log; exit 1
+        env:
+          DATABASE_URL: postgresql+asyncpg://writing_ai:writing_ai@127.0.0.1:5432/writing_ai_e2e
+          REDIS_URL: redis://127.0.0.1:6379/14
+          FRONTEND_URL: http://localhost:3100
+          CORS_ORIGINS: http://localhost:3100
+          APP_ENV: test
+          EMAIL_BACKEND: memory
+      - name: ZAP baseline scan (OWASP, passive)
+        run: |
+          chmod 777 infrastructure/security
+          docker run --rm --network host -v "$PWD/infrastructure/security:/zap/wrk:rw" ghcr.io/zaproxy/zaproxy:stable \
+            zap-baseline.py -t http://localhost:3100 -c zap-baseline.conf -m 3 -r zap-report.html -J zap-report.json
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: zap-report
+          path: infrastructure/security/zap-report.*
+          retention-days: 14
+          if-no-files-found: ignore
       - if: failure()
         uses: actions/upload-artifact@v4
         with:
@@ -141,6 +174,65 @@ jobs:
             frontend/playwright-report
             frontend/test-results
           retention-days: 7
+
+  operations:
+    # Deployment artefacts: the three images build, the ops scripts lint clean, the alert rules pass their unit
+    # tests, and a backup made by the backup image restores and verifies as the non-superuser application role.
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      DATABASE_URL: postgresql+asyncpg://writing_ai:writing_ai@127.0.0.1:5432/writing_ai
+    steps:
+      - uses: actions/checkout@v5
+      - name: Build the images
+        run: |
+          docker build -q -t wi-api backend
+          docker build -q -t wi-web --build-arg API_ORIGIN=wi-api:8000 frontend
+          docker build -q -t wi-backup infrastructure/backup
+      - name: Shell scripts
+        run: shellcheck infrastructure/backup/*.sh
+      - name: Image vulnerabilities (fixable high and critical)
+        # Vulnerabilities only: trivy's secret patterns match documentation text inside third-party packages
+        # (for example JSON examples in SDK docstrings). Secrets in this repository are scanned by gitleaks.
+        run: |
+          failed=0
+          for image in wi-api wi-web wi-backup; do
+            docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:latest image \
+              --quiet --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 "$image" || failed=1
+          done
+          exit "$failed"
+      - name: Alert rules
+        run: |
+          docker run --rm --entrypoint promtool -v "$PWD/infrastructure/monitoring:/m:ro" prom/prometheus:latest check rules /m/alerts.yml
+          docker run --rm --entrypoint promtool -v "$PWD/infrastructure/monitoring:/m:ro" -w /m prom/prometheus:latest test rules alerts.test.yml
+      - name: Migrate a database as the application role
+        run: |
+          psql "postgresql://postgres:postgres@127.0.0.1:5432/postgres" -v ON_ERROR_STOP=1 -f infrastructure/docker/postgres/init.sql
+          docker run --rm --network host -e DATABASE_URL wi-api alembic upgrade head
+      - name: Backup, restore and verify (non-superuser, encrypted)
+        run: |
+          mkdir -m 777 -p /tmp/ops/backups
+          docker run --rm --user "$(id -u)" -v /tmp/ops:/ops wi-backup sh -c 'age-keygen -o /ops/key.txt 2> /ops/recipient.txt'
+          recipient="$(grep -o 'age1[0-9a-z]*' /tmp/ops/recipient.txt)"
+          export PGHOST=127.0.0.1 PGUSER=writing_ai PGPASSWORD=writing_ai
+          docker run --rm --network host --user "$(id -u)" -v /tmp/ops:/ops -e PGHOST -e PGUSER -e PGPASSWORD \
+            -e PGDATABASE=writing_ai -e BACKUP_AGE_RECIPIENT="$recipient" -e BACKUP_DEST=/ops/backups -e BACKUP_LABEL=ci \
+            -e BACKUP_WORKDIR=/ops wi-backup
+          # The provider console's part: an empty database with the extensions, owned by the application role.
+          psql "postgresql://postgres:postgres@127.0.0.1:5432/postgres" -v ON_ERROR_STOP=1 -c "CREATE DATABASE restore_ci OWNER writing_ai"
+          for ext in citext pgcrypto pg_trgm vector; do
+            psql "postgresql://postgres:postgres@127.0.0.1:5432/restore_ci" -v ON_ERROR_STOP=1 -c "CREATE EXTENSION $ext"
+          done
+          docker run --rm --network host --user "$(id -u)" -v /tmp/ops:/ops -e PGHOST -e PGUSER -e PGPASSWORD \
+            -e BACKUP_AGE_IDENTITY=/ops/key.txt -e DRILL_DATABASE=restore_ci wi-backup \
+            /opt/backup/restore_drill.sh /ops/backups writing_ai
 
   secrets:
     runs-on: ubuntu-latest

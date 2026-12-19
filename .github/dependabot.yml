@@ -1,0 +1,17 @@
+# Weekly dependency updates (docs/SECURITY.md §12). Security updates arrive as soon as advisories are published.
+version: 2
+updates:
+  - package-ecosystem: uv
+    directory: /backend
+    schedule: { interval: weekly }
+    open-pull-requests-limit: 5
+  - package-ecosystem: npm
+    directory: /frontend
+    schedule: { interval: weekly }
+    open-pull-requests-limit: 5
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly }
+  - package-ecosystem: docker
+    directories: ["/backend", "/frontend", "/infrastructure/backup"]
+    schedule: { interval: weekly }

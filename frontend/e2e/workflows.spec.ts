@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { API, PASSWORD, SAMPLES, addSamples, expectAccessible, signUp } from "./support";
+import { API, PASSWORD, SAMPLES, addSamples, expectAccessible, signUp, trackCspViolations } from "./support";
 
 /**
  * Workflows A–H, run in order by one new user against the real API (provider doubles, no network):
@@ -13,10 +13,12 @@ test.describe.configure({ mode: "serial" });
 let page: Page;
 let email: string;
 let draftUrl: string;
+let cspViolations: string[] = [];
 
 test.beforeAll(async ({ browser }) => {
   // axe needs a page from an explicit context.
   page = await (await browser.newContext()).newPage();
+  cspViolations = trackCspViolations(page);
   email = await signUp(page, "workflows");
 });
 
@@ -191,4 +193,8 @@ test("H: defaults, library, usage, export and account deletion", async () => {
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page.getByRole("alert")).toBeVisible();
   await expect(page).toHaveURL(/\/login/);
+});
+
+test("no Content-Security-Policy violations anywhere in workflows A–H", () => {
+  expect(cspViolations).toEqual([]);
 });

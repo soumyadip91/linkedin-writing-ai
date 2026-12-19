@@ -1,0 +1,15 @@
+# Example scrape configuration for the API's metrics (use the hosted Prometheus or Grafana Agent of your provider).
+# Every API instance reports its own request metrics; the shared job and AI figures are identical on each, so the
+# alert rules take max without (instance) before summing.
+global:
+  scrape_interval: 30s
+rule_files: [alerts.yml]
+scrape_configs:
+  - job_name: writing-ai-api
+    metrics_path: /metrics
+    scheme: https
+    authorization:
+      type: Bearer
+      credentials_file: /etc/prometheus/metrics_token   # the API's METRICS_TOKEN
+    static_configs:
+      - targets: ["api.example.com"]

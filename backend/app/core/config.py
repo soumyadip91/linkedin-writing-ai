@@ -10,7 +10,7 @@ from enum import StrEnum
 from functools import lru_cache
 from typing import Annotated
 
-from pydantic import Field, SecretStr, field_validator, model_validator
+from pydantic import AliasChoices, Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 
@@ -41,6 +41,16 @@ class Settings(BaseSettings):
     cors_origins: Annotated[list[str], NoDecode] = Field(default_factory=lambda: ["http://localhost:3000"])
     log_level: str = "INFO"
     log_json: bool = True
+    # The deployed build, for error reports and /metrics (set from the image's git SHA).
+    # Defaults to the deployed commit on platforms that expose it (Render: RENDER_GIT_COMMIT).
+    release: str | None = Field(default=None, validation_alias=AliasChoices("RELEASE", "RENDER_GIT_COMMIT"))
+
+    # --- observability (Phase 9) ---
+    # /metrics answers only with `Authorization: Bearer <METRICS_TOKEN>`; unset, the endpoint does not exist.
+    metrics_token: SecretStr | None = None
+    # Error reporting to Sentry; unset, nothing is sent anywhere.
+    sentry_dsn: SecretStr | None = None
+    sentry_traces_sample_rate: float = Field(default=0.0, ge=0.0, le=1.0)
 
     # --- database / redis ---
     database_url: str = "postgresql+asyncpg://postgres:postgres@localhost:5432/writing_ai"
@@ -73,6 +83,10 @@ class Settings(BaseSettings):
 
     # --- rate limits (requests per window) ---
     rate_limit_enabled: bool = True
+    # How many proxies in front of the API append to X-Forwarded-For (docs/runbooks/deploy.md). 0 = use the TCP
+    # peer. Behind the web app's /api proxy the peer is the web server, so without this every user shares one
+    # rate-limit bucket. Only safe when the API is not reachable except through those proxies.
+    trusted_proxy_hops: int = Field(default=0, ge=0, le=5)
 
     # --- email ---
     email_backend: EmailBackend = EmailBackend.SMTP
@@ -200,6 +214,16 @@ class Settings(BaseSettings):
             return [int(v) for v in value.split(",") if v.strip()]
         return value
 
+    @field_validator("database_url", mode="before")
+    @classmethod
+    def _asyncpg_driver(cls, value: object) -> object:
+        # Managed providers hand out postgres:// or postgresql:// URLs; the application always uses asyncpg.
+        if isinstance(value, str):
+            for prefix in ("postgres://", "postgresql://"):
+                if value.startswith(prefix):
+                    return "postgresql+asyncpg://" + value[len(prefix) :]
+        return value
+
     @field_validator("cors_origins", mode="before")
     @classmethod
     def _split_origins(cls, value: object) -> object:
@@ -230,6 +254,8 @@ class Settings(BaseSettings):
                 problems.append("STORAGE_BACKEND must be s3")
             if any(o == "*" for o in self.cors_origins):
                 problems.append("CORS_ORIGINS must not contain a wildcard")
+            if self.metrics_token is not None and len(self.metrics_token.get_secret_value()) < 32:
+                problems.append("METRICS_TOKEN must be a random value of at least 32 characters")
             if problems:
                 raise ValueError("Unsafe configuration: " + "; ".join(problems))
         if self.email_backend is EmailBackend.MEMORY and self.app_env is not AppEnv.TEST:
@@ -237,6 +263,13 @@ class Settings(BaseSettings):
         return self
 
 
+def require_assertions() -> None:
+    """Refuse to run with `python -O`, which strips `assert` statements that the code relies on as invariants."""
+    if not __debug__:
+        raise RuntimeError("Run without -O / PYTHONOPTIMIZE: assertions are part of the application's checks")
+
+
 @lru_cache
 def get_settings() -> Settings:
+    require_assertions()
     return Settings()

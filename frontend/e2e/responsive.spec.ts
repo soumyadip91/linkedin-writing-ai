@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { expectAccessible, signUp } from "./support";
+import { expectAccessible, signUp, trackCspViolations } from "./support";
 
 /** Every main page at a 360 px phone width and a desktop width: no WCAG A/AA violations, no sideways scrolling,
  * and the navigation reachable (a menu button on small screens). */
@@ -32,7 +32,12 @@ test("public pages are accessible on a phone", async ({ page }) => {
 });
 
 test("app pages are accessible and fit at 360px and 1280px", async ({ page }) => {
+  const cspViolations = trackCspViolations(page);
   await signUp(page, "responsive");
+  const first = await page.goto("/dashboard");
+  const csp = first?.headers()["content-security-policy"] ?? "";
+  expect(csp).toMatch(/script-src 'self' 'nonce-[^']+' 'strict-dynamic'/);
+  expect(csp).toContain("frame-ancestors 'none'");
   for (const width of [360, 1280]) {
     await page.setViewportSize({ width, height: width === 360 ? 740 : 900 });
     for (const path of PAGES) {
@@ -43,6 +48,7 @@ test("app pages are accessible and fit at 360px and 1280px", async ({ page }) =>
       await expectAccessible(page, `${path} at ${width}px`);
     }
   }
+  expect(cspViolations, "Content-Security-Policy violations").toEqual([]);
 });
 
 test("the mobile menu opens, navigates, and closes with Escape", async ({ page }) => {

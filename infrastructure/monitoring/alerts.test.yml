@@ -1,0 +1,60 @@
+# Unit tests for alerts.yml: promtool test rules alerts.test.yml
+rule_files: [alerts.yml]
+evaluation_interval: 1m
+tests:
+  - interval: 1m
+    input_series:
+      - series: 'wi_http_requests_total{status="5xx",route="/api/v1/x",method="GET",instance="a"}'
+        values: '0+5x20'
+      - series: 'wi_http_requests_total{status="2xx",route="/api/v1/x",method="GET",instance="a"}'
+        values: '0+95x20'
+    alert_rule_test:
+      - eval_time: 12m
+        alertname: ApiHighErrorRate
+        exp_alerts:
+          - exp_labels: { severity: page }
+            exp_annotations:
+              summary: "More than 2% of API requests are failing with 5xx"
+              runbook: docs/runbooks/incident.md#high-error-rate
+  - interval: 1m
+    input_series:
+      - series: 'wi_http_requests_total{status="5xx",route="/api/v1/x",method="GET",instance="a"}'
+        values: '0+1x20'
+      - series: 'wi_http_requests_total{status="2xx",route="/api/v1/x",method="GET",instance="a"}'
+        values: '0+99x20'
+    alert_rule_test:
+      - eval_time: 12m
+        alertname: ApiHighErrorRate
+        exp_alerts: []
+  - interval: 1m
+    input_series:
+      - series: 'wi_job_oldest_wait_seconds{queue="ai",instance="a"}'
+        values: '200x10'
+      - series: 'wi_jobs_dead_lettered_last_hour{type="generation.run",instance="a"}'
+        values: '6x10'
+      - series: 'wi_jobs_dead_lettered_last_hour{type="generation.run",instance="b"}'
+        values: '6x10'
+      - series: 'wi_ai_cost_usd_last_hour{provider="anthropic",instance="a"}'
+        values: '30x10'
+    alert_rule_test:
+      - eval_time: 7m
+        alertname: JobsWaitingTooLong
+        exp_alerts:
+          - exp_labels: { severity: page, queue: ai }
+            exp_annotations:
+              summary: "Jobs on queue ai have waited more than 2 minutes to start"
+              runbook: docs/runbooks/incident.md#jobs-stuck
+      - eval_time: 7m
+        alertname: DeadLetterSpike
+        exp_alerts:
+          - exp_labels: { severity: page }
+            exp_annotations:
+              summary: "5 or more jobs were dead-lettered in the last hour"
+              runbook: docs/runbooks/incident.md#dead-letters
+      - eval_time: 7m
+        alertname: AiCostPerHourHigh
+        exp_alerts:
+          - exp_labels: { severity: page }
+            exp_annotations:
+              summary: "AI and search spend in the last hour is above $25"
+              runbook: docs/runbooks/incident.md#cost-spike

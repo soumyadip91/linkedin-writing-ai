@@ -4,9 +4,11 @@ from celery import Celery
 from kombu import Queue  # type: ignore[attr-defined]  # kombu ships without type exports
 
 from app.core.config import get_settings
+from app.core.error_reporting import init_error_reporting
 from app.domain.jobs.service import QUEUES
 
 settings = get_settings()
+init_error_reporting("worker", settings)
 
 celery_app = Celery("writing_intelligence", broker=settings.broker_url)
 celery_app.conf.update(

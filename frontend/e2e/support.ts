@@ -73,3 +73,12 @@ export const SAMPLES = [
   "Nobody tells you that pricing is a product decision.\n\nWe raised prices twice last year and churn went down. Customers pay for outcomes, not features, and the price tells them which outcome to expect.\n\nIf you are scared to raise prices, ask your best customers what the product saved them.\n\nWhat do you think?",
   "I stopped posting from our company page.\n\nPeople trust people. Our founder account gets ten times the replies of the brand page, from the same ideas, written the same way.\n\nThe lesson: put a face on every idea you want buyers to remember.\n\nWho do you follow because of a person, not a logo?",
 ];
+
+/** Collects Content-Security-Policy violations the browser reports on this page (expected: none). */
+export function trackCspViolations(page: Page): string[] {
+  const violations: string[] = [];
+  page.on("console", (message) => {
+    if (/Content Security Policy|Content-Security-Policy/i.test(message.text())) violations.push(message.text());
+  });
+  return violations;
+}

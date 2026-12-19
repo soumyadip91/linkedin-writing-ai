@@ -30,3 +30,10 @@ test-results/
 dump.rdb
 *.sqlite3
 .DS_Store
+
+# ZAP scan output (CI)
+infrastructure/security/zap-report.*
+
+# Load-test artefacts
+backend/tests/perf/.accounts.json
+backend/tests/perf/results/

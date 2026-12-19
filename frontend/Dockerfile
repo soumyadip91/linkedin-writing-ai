@@ -15,6 +15,11 @@ COPY . .
 RUN pnpm build
 
 FROM node:22-alpine
+# Current Alpine security updates; the standalone server needs only `node`, so npm and corepack (and the
+# dependencies they bundle) are removed from the runtime image.
+RUN apk upgrade --no-cache \
+ && rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \
+           /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack
 WORKDIR /app
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PORT=3000 HOSTNAME=0.0.0.0
 RUN addgroup -S app && adduser -S app -G app
