@@ -199,11 +199,15 @@ jobs:
       - name: Shell scripts
         run: shellcheck infrastructure/backup/*.sh
       - name: Image vulnerabilities (fixable high and critical)
+        # Vulnerabilities only: trivy's secret patterns match documentation text inside third-party packages
+        # (for example JSON examples in SDK docstrings). Secrets in this repository are scanned by gitleaks.
         run: |
+          failed=0
           for image in wi-api wi-web wi-backup; do
             docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:latest image \
-              --quiet --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 "$image"
+              --quiet --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 "$image" || failed=1
           done
+          exit "$failed"
       - name: Alert rules
         run: |
           docker run --rm --entrypoint promtool -v "$PWD/infrastructure/monitoring:/m:ro" prom/prometheus:latest check rules /m/alerts.yml

@@ -167,8 +167,8 @@ or test that enforces the control; anything not enforced by code is listed in §
 | `pnpm audit --prod` | No known vulnerabilities | CI `frontend` |
 | `bandit -ll` (medium and high) | 0 findings (one high, a regex with literal control characters, fixed) | CI `backend` |
 | `bandit` low severity | 54: 49 `assert` invariants (the app refuses to run with `-O`, `require_assertions`), `random` used only to shuffle a blind evaluation, `try/except/continue` | Reviewed, accepted |
-| OWASP ZAP baseline (passive) against the running app | First CI run: 0 failures, 5 warnings, 63 rules passed. Fixed: missing COEP header, redirect at `/` that carried an HTML body. Ignored with reasons in `infrastructure/security/zap-baseline.conf`: non-storable content (intended), `style-src 'unsafe-inline'` (§13.3 item 5), "modern web application" (informational) | CI `e2e` |
-| `trivy` image scan, fixable high and critical | Runs in CI on the three images | CI `operations` |
+| OWASP ZAP baseline (passive) against the running app | First CI run: 0 failures, 5 warnings, 63 rules passed. Fixed: missing COEP header, redirect at `/` that carried an HTML body. Then: the Next.js server's 10-byte redirect body at `/` scoped out of rule 10019 for that URL only. Ignored with reasons in `infrastructure/security/zap-baseline.conf`: non-storable content (intended), `style-src 'unsafe-inline'` (§13.3 item 5), "modern web application" (informational) | CI `e2e` |
+| `trivy` image scan, fixable high and critical | First run on the API image: 11 Debian (glibc, OpenSSL, zstd, shadow) and 5 Python findings, the latter in pip's vendored urllib3, msgpack and setuptools, not the app's. Fixed by applying OS security updates at build and removing pip/npm/corepack from runtime images. Secret patterns are not scanned in images (they matched SDK docstrings); repository secrets are scanned by gitleaks | CI `operations` |
 | `gitleaks` | Full history | CI `secrets` |
 | Tenant isolation, SSRF, HTTP protections, audit-log protection suites | Pass | CI `backend` (`tests/security`) |
 | Content-Security-Policy: no violations in workflows A–H; injected inline handler blocked | Pass | CI `e2e` |

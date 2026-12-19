@@ -2,7 +2,7 @@
 # Runs backup.sh as a scheduled job (render.yaml: backup-nightly); restore.sh and restore_drill.sh are included
 # for drills run from the same image.
 FROM postgres:16-bookworm
-RUN apt-get update \
+RUN apt-get update && apt-get upgrade -y --no-install-recommends \
  && apt-get install -y --no-install-recommends age awscli ca-certificates curl \
  && rm -rf /var/lib/apt/lists/*
 # Debian already has a system user named "backup" (uid 34); this job gets its own.

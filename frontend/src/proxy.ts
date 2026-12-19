@@ -7,6 +7,13 @@ import { buildCsp, newNonce } from "@/lib/csp";
 export function proxy(request: NextRequest) {
   const https =
     request.nextUrl.protocol === "https:" || request.headers.get("x-forwarded-proto")?.split(",")[0]?.trim() === "https";
+  if (request.nextUrl.pathname === "/") {
+    // Redirect here rather than with redirect() in a page, which streams a whole HTML shell (ZAP 10044), and so
+    // the redirect carries HSTS. The server still writes the target path as the body (ZAP 10019, scoped out).
+    const redirect = NextResponse.redirect(new URL("/dashboard", request.url), 307);
+    if (https) redirect.headers.set("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
+    return redirect;
+  }
   const nonce = newNonce();
   const csp = buildCsp(nonce, { dev: process.env.NODE_ENV === "development", https });
 
